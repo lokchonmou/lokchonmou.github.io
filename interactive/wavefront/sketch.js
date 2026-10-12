@@ -44,19 +44,21 @@ function setup() {
 	start.score = 0;
 	openSet.push(start);
 
-	forwardButton = createButton("Next step");
-	forwardButton.position(width + 10, 10);
-	forwardButton.mousePressed(stepForward);
+	if (!forwardButton) {
+		forwardButton = createButton("Next step");
+		forwardButton.position(width + 10, 10);
+		forwardButton.mousePressed(stepForward);
 
-	resetButton = createButton("Reset");
-	resetButton.position(width + 10, 40);
-	resetButton.mousePressed(setup)
+		resetButton = createButton("Reset");
+		resetButton.position(width + 10, 40);
+		resetButton.mousePressed(setup)
 
-	diagonalCheckBox = createCheckbox("Diagonal", diagonal);
-	diagonalCheckBox.position(width + 10, 70);
-	diagonalCheckBox.changed(() => {
-		diagonal = !diagonal;
-	});
+		diagonalCheckBox = createCheckbox("Diagonal", diagonal);
+		diagonalCheckBox.position(width + 10, 70);
+		diagonalCheckBox.changed(() => {
+			diagonal = !diagonal;
+		});
+	}
 }
 
 function draw() {

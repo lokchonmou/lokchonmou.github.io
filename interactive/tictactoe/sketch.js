@@ -207,10 +207,10 @@ function minimax(board, depth, isMaximizing, alpha, beta) {
 			for (let j = 0; j < 3; j++) {
 				if (board[i][j] == '') {
 					board[i][j] = 'X';
-					let eval = minimax(board, depth + 1, false, alpha, beta);
+					let evaluation = minimax(board, depth + 1, false, alpha, beta);
 					board[i][j] = '';
-					maxEval = max(maxEval, eval);
-					alpha = max(alpha, eval);
+					maxEval = max(maxEval, evaluation);
+					alpha = max(alpha, evaluation);
 					if (beta <= alpha) {
 						break;
 					}
@@ -224,10 +224,10 @@ function minimax(board, depth, isMaximizing, alpha, beta) {
 			for (let j = 0; j < 3; j++) {
 				if (board[i][j] == '') {
 					board[i][j] = 'O';
-					let eval = minimax(board, depth + 1, true, alpha, beta);
+					let evaluation = minimax(board, depth + 1, true, alpha, beta);
 					board[i][j] = '';
-					minEval = min(minEval, eval);
-					beta = min(beta, eval);
+					minEval = min(minEval, evaluation);
+					beta = min(beta, evaluation);
 					if (beta <= alpha) {
 						break;
 					}
