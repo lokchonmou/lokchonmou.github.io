@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>三維向量與 xy 平面</title>
+  <style>
+    :root { color-scheme: light dark; font: 14px system-ui, sans-serif; }
+    body { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: .4rem; padding: .65rem; }
+    button { font: inherit; padding: .3rem .65rem; border: 1px solid GrayText; border-radius: .4rem; cursor: pointer; }
+    button:disabled { cursor: default; }
+    #zoom-hint { align-self: center; margin-inline: .25rem; }
+    button[aria-pressed="true"] { border-color: Highlight; font-weight: 700; }
+    #scene { position: relative; min-height: 0; overflow: hidden; }
+    canvas { display: block; touch-action: none; }
+    .label { position: absolute; inset: 0 auto auto 0; pointer-events: none; white-space: nowrap; font-weight: 650; }
+    .label span { background: Canvas; padding: 0 .15rem; border-radius: .15rem; }
+    #status { padding: .25rem .8rem; }
+    body.cross { grid-template-rows: auto minmax(0, 1fr) auto; }
+    #cross-readout { padding: .6rem .8rem; border-top: 1px solid GrayText; text-align: center; }
+    #cross-description { margin: .35rem 0 0; font-size: .85rem; }
+    #cross-equation math { font-size: 1.15em; }
+    #cross-equation mjx-container { vertical-align: middle; }
+    .toolbar [hidden] { display: none; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    const field = document.querySelector('#scene')
+    const status = document.querySelector('#status')
+    const options = new URLSearchParams(location.search)
+    const english = options.get('lang') === 'en'
+    const t = (zh, en) => english ? en : zh
+    const crossMode = options.get('mode') === 'cross'
+    const droneMode = options.get('mode') === 'drone'
+    const mirrorMode = options.get('mode') === 'mirror'
+    if (english) {
+      document.documentElement.lang = 'en'
+      document.title = '3D vectors and the xy plane'
+      document.querySelector('.toolbar').setAttribute('aria-label', '3D view controls')
+      field.setAttribute('aria-label', 'Turn the 3D view. The vector points from O to P above the grid.')
+      document.querySelector('#cross-equation').setAttribute('aria-label', 'Cross product of a and b')
+      status.textContent = 'Loading the 3D view…'
+      document.querySelector('#zoom-hint').textContent = 'Scroll over the diagram to zoom'
+      const labels = {
+        perspective: 'Perspective', front: 'Front view', top: 'Top view: xy', side: 'Side view',
+        reset: 'Reset vectors', swap: 'Swap a and b', parallel: 'Make parallel', tilted: 'Lift a',
+        flat: '1. Flat mirror', raised: '2. Raise and tilt', along: '3. Push along the mirror'
+      }
+      for (const button of document.querySelectorAll('button[data-view], button[data-cross], button[data-mirror]')) {
+        button.textContent = labels[button.dataset.view ?? button.dataset.cross ?? button.dataset.mirror]
+      }
+    }
+    if (crossMode) {
+      document.title = t('叉積與右手定則', 'Cross product and the right-hand rule')
+      document.body.classList.add('cross')
+      field.setAttribute('aria-label', t('叉積場景。拖紅色或綠色向量的箭頭，藍色箭頭顯示叉積。', 'Drag the red or green arrow tip. The blue arrow shows their cross product.'))
+    }
+
+    if (droneMode) {
+      document.title = t('無人機速度投影', 'Drone velocity projection')
+      field.setAttribute('aria-label', t('無人機由原點出發。藍箭嘴表示速度，綠箭嘴指向目標。', 'The drone starts at the origin. The blue arrow is velocity. The green arrow points toward the target.'))
+    }
+
+    if (mirrorMode) {
+      document.title = t('推向鏡面嘅力', 'Force on a mirror')
+      field.setAttribute('aria-label', t('藍箭嘴顯示推向鏡面嘅力。抬高並傾斜鏡面後會顯示法線向量。', 'The blue arrow shows the force pushing into the mirror. Raise and tilt the mirror to see its normal vector.'))
+    }
+
+    try {
+      const [THREE, { OrbitControls }] = await Promise.all([
+        import('three'),
+        import('three/addons/controls/OrbitControls.js')
+      ])
+      const dark = matchMedia('(prefers-color-scheme: dark)').matches
+      const scene = new THREE.Scene()
+      scene.background = new THREE.Color(dark ? 0x1b1d22 : 0xf8f9fc)
+      const renderer = new THREE.WebGLRenderer({ antialias: true })
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+      field.append(renderer.domElement)
+
+      const perspectiveCamera = new THREE.PerspectiveCamera(38, 1, 0.1, 100)
+      const orthographicCamera = new THREE.OrthographicCamera(-7, 7, 6, -6, 0.1, 100)
+      for (const viewCamera of [perspectiveCamera, orthographicCamera]) viewCamera.up.set(0, 0, 1)
+      let camera = perspectiveCamera
+      let controls
+      let currentView = 'perspective'
+      const target = crossMode ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(0.8, 0.8, 1.6)
+      const labels = []
+      const v = (x, y, z) => new THREE.Vector3(x, y, z)
+      const views = {
+        perspective: mirrorMode ? v(10, -7, 15) : v(10, -13, 9),
+        front: v(0, -18, 0),
+        side: v(18, 0, 0),
+        top: v(0, -0.01, 18)
+      }
+      const origin = v(0, 0, 0)
+      const point = v(3, 2, 4)
+      const shadow = v(3, 2, 0)
+      const grid = new THREE.GridHelper(10, 10, dark ? 0x78838f : 0x91a0b2, dark ? 0x48525f : 0xc8d0dc)
+      grid.rotation.x = Math.PI / 2
+      grid.position.z = -0.01
+      scene.add(grid)
+
+      function addLabel(text, position, color) {
+        const element = document.createElement('div')
+        element.className = 'label'
+        const content = document.createElement('span')
+        content.textContent = text
+        content.style.color = color
+        element.append(content)
+        field.append(element)
+        labels.push({ element, position })
+        return element
+      }
+
+      function addArrow(start, end, color, headLength, headWidth) {
+        const direction = end.clone().sub(start)
+        const length = direction.length()
+        const arrow = new THREE.ArrowHelper(direction.normalize(), start, length, color, headLength, headWidth)
+        scene.add(arrow)
+        return arrow
+      }
+
+      function addLine(points, color, dashed = false) {
+        const geometry = new THREE.BufferGeometry().setFromPoints(points)
+        const material = dashed
+          ? new THREE.LineDashedMaterial({ color, dashSize: 0.18, gapSize: 0.12 })
+          : new THREE.LineBasicMaterial({ color })
+        const line = new THREE.Line(geometry, material)
+        if (dashed) line.computeLineDistances()
+        scene.add(line)
+        return line
+      }
+
+      function addPoint(position, color) {
+        const marker = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), new THREE.MeshBasicMaterial({ color }))
+        marker.position.copy(position)
+        scene.add(marker)
+        return marker
+      }
+
+      const axisColor = dark ? '#c3ccd9' : '#525c6b'
+      for (const [name, end, negative] of [
+        ['x', v(5.5, 0, 0), v(-5.4, 0, 0)],
+        ['y', v(0, 5.5, 0), v(0, -5.4, 0)],
+        ['z', v(0, 0, 5.25), v(0, 0, crossMode ? -5.25 : -0.7)]
+      ]) {
+        addLine([negative, origin], axisColor)
+        addArrow(origin, end, axisColor, 0.18, 0.11)
+        addLabel(name, end, axisColor)
+      }
+
+      const blue = dark ? '#73b7ff' : '#1769b5'
+      const orange = dark ? '#ffab64' : '#ad520d'
+      const green = dark ? '#79d5aa' : '#187952'
+      let crossExtent = 0
+      addLabel(droneMode ? t('O 無人機', 'O Drone') : 'O', v(-0.1, -0.2, 0), axisColor)
+      if (crossMode) {
+        setupCrossProduct()
+      } else if (mirrorMode) {
+        setupMirrorForce()
+      } else if (droneMode) {
+        const velocity = v(2, 3, 1)
+        const targetPoint = v(3, 0, 4)
+        const unitDirection = targetPoint.clone().normalize()
+        const projectedSpeed = velocity.dot(unitDirection)
+        const foot = unitDirection.clone().multiplyScalar(projectedSpeed)
+
+        addLine([origin, targetPoint], green, true)
+        addArrow(origin, velocity, blue, 0.3, 0.22)
+        addArrow(origin, unitDirection, green, 0.21, 0.16)
+        addLine([velocity, foot], orange, true)
+        addPoint(foot, orange)
+        addPoint(targetPoint, green)
+        addLabel(t('速度 v', 'Velocity v'), velocity, blue)
+        addLabel(t('方向 û', 'Direction û'), unitDirection, green)
+        addLabel(t('投影 2 m/s', 'Projection 2 m/s'), foot, orange)
+        addLabel(t('目標 T', 'Target T'), targetPoint, green)
+      } else {
+        addArrow(origin, point, blue, 0.32, 0.19)
+        addLine([v(0, 0, 0.02), v(3, 0, 0.02), v(3, 2, 0.02), point], orange, true)
+        addPoint(point, blue)
+        addPoint(shadow, orange)
+        addLabel('x = 3', v(1.5, 0, 0), orange)
+        addLabel('y = 2', v(3, 1, 0), orange)
+        addLabel('z = 4', v(3, 2, 2), orange)
+        addLabel('P(3, 2, 4)', point, blue)
+      }
+
+      function setupMirrorForce() {
+        const force = v(-2, -3, -1)
+        const contact = v(0, 0, 0)
+        const forceStart = v(0, 0, 0)
+        const normalTip = v(0, 0, 0)
+        const mirrorLabelPosition = v(0, 0, 0)
+        const projectionLabelPosition = v(0, 0, 0)
+        const mirrorGeometry = new THREE.PlaneGeometry(4.4, 3.4)
+        const mirror = new THREE.Mesh(mirrorGeometry, new THREE.MeshBasicMaterial({
+          color: dark ? '#7e9eb6' : '#9fbfd3', side: THREE.DoubleSide,
+          transparent: true, opacity: 0.65, depthWrite: false
+        }))
+        mirror.add(new THREE.LineSegments(new THREE.EdgesGeometry(mirrorGeometry),
+          new THREE.LineBasicMaterial({ color: axisColor })))
+        scene.add(mirror)
+
+        const forceArrow = addArrow(origin, force, blue, 0.28, 0.2)
+        const normalArrow = addArrow(origin, v(0, 0, 1), green, 0.2, 0.15)
+        const projection = addArrow(origin, v(0, 0, -1), orange, 0.23, 0.17)
+        const projectionGuide = addLine([origin, v(1, 0, 0)], axisColor, true)
+        addLabel(t('推力 F', 'Force F'), forceStart, blue)
+        addLabel(t('鏡面', 'Mirror'), mirrorLabelPosition, axisColor)
+        const normalLabel = addLabel(t('法線 n̂', 'Normal n̂'), normalTip, green)
+        const projectionLabel = addLabel(t('沿法線嘅分力', 'Force along the normal'), projectionLabelPosition, orange)
+        const phaseButtons = document.querySelectorAll('[data-mirror]')
+
+        const normals = {
+          flat: v(0, 0, 1),
+          raised: v(0, 3 / 5, 4 / 5),
+          along: v(0, -1, 3).normalize()
+        }
+        const zeroLabel = addLabel(t('垂直分力 0 N', 'Normal component: 0 N'), projectionLabelPosition, orange)
+        const corner = addLine([origin, v(1, 0, 0), v(1, 1, 0)], axisColor)
+        const cornerStep = force.clone().normalize().multiplyScalar(0.35)
+
+        function setPhase(phase) {
+          const flat = phase === 'flat'
+          const along = phase === 'along'
+          const normal = normals[phase]
+          contact.set(0, 0, flat ? 0 : 1.5)
+          mirror.position.copy(contact)
+          mirror.quaternion.setFromUnitVectors(v(0, 0, 1), normal)
+          mirrorLabelPosition.copy(v(-2.1, -1.5, 0).applyQuaternion(mirror.quaternion).add(contact))
+          forceStart.copy(contact).addScaledVector(force, along ? -0.5 : -1)
+          forceArrow.position.copy(forceStart)
+          normalArrow.position.copy(contact)
+          normalArrow.setDirection(normal)
+          normalTip.copy(contact).add(normal)
+
+          if (along) {
+            const normalStep = normal.clone().multiplyScalar(0.35)
+            corner.geometry.setFromPoints([
+              contact.clone().add(cornerStep),
+              contact.clone().add(cornerStep).add(normalStep),
+              contact.clone().add(normalStep)
+            ])
+            projectionLabelPosition.copy(contact).addScaledVector(force, 0.5)
+          } else if (!flat) {
+            const normalComponent = force.dot(normal)
+            const foot = forceStart.clone().addScaledVector(normal, normalComponent)
+            projection.position.copy(forceStart)
+            projection.setDirection(normal.clone().negate())
+            projection.setLength(Math.abs(normalComponent), 0.23, 0.17)
+            projectionLabelPosition.copy(foot)
+            projectionGuide.geometry.setFromPoints([contact, foot])
+            projectionGuide.computeLineDistances()
+          }
+          normalArrow.visible = !flat
+          normalLabel.hidden = flat
+          projection.visible = projectionGuide.visible = !flat && !along
+          projectionLabel.hidden = flat || along
+          corner.visible = along
+          zeroLabel.hidden = !along
+          for (const button of phaseButtons) {
+            button.setAttribute('aria-pressed', String(button.dataset.mirror === phase))
+          }
+        }
+
+        for (const button of phaseButtons) {
+          button.hidden = false
+          button.addEventListener('click', () => {
+            setPhase(button.dataset.mirror)
+            render()
+          })
+        }
+        setPhase('flat')
+      }
+
+      function setupCrossProduct() {
+        const red = dark ? '#ff8e89' : '#b52d36'
+        const a = v(2, 0, 0)
+        const b = v(0, 2, 0)
+        const cross = v(0, 0, 4)
+        const arrows = [
+          addArrow(origin, a, red, 0.28, 0.2),
+          addArrow(origin, b, green, 0.28, 0.2),
+          addArrow(origin, cross, blue, 0.28, 0.2)
+        ]
+        const endpoints = [addPoint(a, red), addPoint(b, green)]
+        const aLabel = addLabel('a', a, red)
+        const bLabel = addLabel('b', b, green)
+        const resultLabel = addLabel('a × b', cross, blue)
+        const areaGeometry = new THREE.BufferGeometry()
+        const vertices = new THREE.BufferAttribute(new Float32Array(12), 3)
+        areaGeometry.setAttribute('position', vertices)
+        areaGeometry.setIndex([0, 1, 2, 0, 2, 3])
+        const area = new THREE.Mesh(areaGeometry, new THREE.MeshBasicMaterial({
+          color: blue, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false
+        }))
+        area.frustumCulled = false
+        scene.add(area)
+
+        const equation = document.querySelector('#cross-equation')
+        const description = document.querySelector('#cross-description')
+        document.querySelector('#cross-readout').hidden = false
+        const mathScript = document.createElement('script')
+        window.MathJax = { startup: { typeset: false } }
+        mathScript.src = 'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js'
+        mathScript.onload = () => window.MathJax.startup.promise.then(showEquation)
+        document.head.append(mathScript)
+
+        function showEquation() {
+          if (window.MathJax.tex2svg) {
+            const column = (p) => '\\begin{bmatrix}' + p.toArray().join('\\\\') + '\\end{bmatrix}'
+            equation.replaceChildren(window.MathJax.tex2svg(column(a) + '\\times' + column(b) + '=' + column(cross)))
+          } else {
+            const column = (p) => '<mrow><mo>[</mo><mtable>' + p.toArray().map((n) =>
+              '<mtr><mtd><mn>' + n + '</mn></mtd></mtr>').join('') + '</mtable><mo>]</mo></mrow>'
+            equation.innerHTML = '<math>' + column(a) + '<mo>×</mo>' + column(b) + '<mo>=</mo>' + column(cross) + '</math>'
+          }
+        }
+
+        function update() {
+          cross.crossVectors(a, b)
+          for (const [i, vector] of [a, b, cross].entries()) {
+            const size = vector.length()
+            arrows[i].visible = size > 0
+            if (size > 0) {
+              arrows[i].setDirection(vector.clone().normalize())
+              arrows[i].setLength(size, Math.min(0.28, size / 3), Math.min(0.2, size / 4))
+            }
+          }
+          endpoints[0].position.copy(a)
+          endpoints[1].position.copy(b)
+          aLabel.hidden = a.lengthSq() === 0
+          bLabel.hidden = b.lengthSq() === 0
+          resultLabel.hidden = cross.lengthSq() === 0
+          area.visible = cross.lengthSq() > 0
+          for (const [i, vertex] of [origin, a, a.clone().add(b), b].entries()) {
+            vertices.setXYZ(i, vertex.x, vertex.y, vertex.z)
+          }
+          vertices.needsUpdate = true
+          crossExtent = cross.length()
+          description.textContent = crossExtent > 0
+            ? t('藍色箭嘴垂直於兩支輸入向量。陰影平行四邊形面積：', 'The blue arrow is perpendicular to both vectors. Shaded area: ') + Number(crossExtent.toFixed(2))
+            : t('共有平行方向或其中一支為零，所以叉積係零向量，陰影面積亦係零。', 'The vectors are parallel or one is zero. The cross product and area are both zero.')
+          showEquation()
+          resize()
+        }
+
+        const ray = new THREE.Raycaster()
+        const cursor = new THREE.Vector2()
+        const plane = new THREE.Plane()
+        const hit = new THREE.Vector3()
+        let active = null
+        const canvas = renderer.domElement
+        function pointRay(event) {
+          const rect = canvas.getBoundingClientRect()
+          cursor.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2)
+          ray.setFromCamera(cursor, camera)
+        }
+        canvas.addEventListener('pointerdown', (event) => {
+          pointRay(event)
+          const closest = ray.intersectObjects(endpoints).at(0)
+          if (!closest) return
+          active = closest.object === endpoints[0] ? a : b
+          plane.set(v(0, 0, 1), -active.z)
+          controls.enabled = false
+          canvas.setPointerCapture(event.pointerId)
+        }, { capture: true })
+        canvas.addEventListener('pointermove', (event) => {
+          if (!active) {
+            pointRay(event)
+            canvas.style.cursor = ray.intersectObjects(endpoints).length ? 'grab' : ''
+            return
+          }
+          pointRay(event)
+          if (!ray.ray.intersectPlane(plane, hit)) return
+          const snap = (n) => Math.min(2, Math.max(-2, Math.round(n)))
+          const x = snap(hit.x)
+          const y = snap(hit.y)
+          if (x !== active.x || y !== active.y) {
+            active.set(x, y, active.z)
+            update()
+          }
+        })
+        for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+          canvas.addEventListener(event, () => { active = null; controls.enabled = true })
+        }
+        for (const button of document.querySelectorAll('[data-cross]')) {
+          button.hidden = false
+          button.addEventListener('click', () => {
+            switch (button.dataset.cross) {
+              case 'reset': a.set(2, 0, 0); b.set(0, 2, 0); break
+              case 'swap': { const saved = a.clone(); a.copy(b); b.copy(saved); break }
+              case 'parallel': a.set(2, 0, 0); b.set(1, 0, 0); break
+              case 'tilted': a.set(2, 0, 1); b.set(0, 2, 0); break
+            }
+            update()
+          })
+        }
+        update()
+      }
+
+      function render() {
+        renderer.render(scene, camera)
+        for (const { element, position } of labels) {
+          const projected = position.clone().project(camera)
+          element.style.transform = 'translate(' + ((projected.x + 1) * field.clientWidth / 2 + 5) +
+            'px,' + ((1 - projected.y) * field.clientHeight / 2 - 15) + 'px)'
+        }
+      }
+
+      function resize() {
+        const width = field.clientWidth
+        const height = field.clientHeight
+        if (!width || !height) return
+        const aspect = width / height
+        const vertical = Math.max(5.9, 6.3 / aspect, crossExtent + 1)
+        if (camera.isPerspectiveCamera) {
+          camera.aspect = aspect
+          const distance = views.perspective.length()
+          camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(vertical / Math.max(distance, 1)))
+        } else {
+          camera.left = -vertical * aspect
+          camera.right = vertical * aspect
+          camera.top = vertical
+          camera.bottom = -vertical
+        }
+        camera.updateProjectionMatrix()
+        renderer.setSize(width, height)
+        render()
+      }
+
+      const buttons = document.querySelectorAll('[data-view]')
+      function view(name) {
+        currentView = name
+        controls?.dispose()
+        camera = name === 'perspective' ? perspectiveCamera : orthographicCamera
+        const focus = name === 'top' ? origin : target
+        camera.zoom = 1
+        camera.position.copy(focus).add(views[name])
+        camera.lookAt(focus)
+        controls = new OrbitControls(camera, renderer.domElement)
+        controls.enablePan = false
+        controls.enableZoom = true
+        controls.minDistance = 4
+        controls.maxDistance = 45
+        controls.minZoom = 0.45
+        controls.maxZoom = 4
+        controls.enableRotate = name === 'perspective'
+        controls.target.copy(focus)
+        controls.update()
+        controls.addEventListener('change', render)
+        for (const button of buttons) {
+          button.setAttribute('aria-pressed', String(button.dataset.view === currentView))
+        }
+        resize()
+      }
+
+      for (const button of buttons) {
+        button.addEventListener('click', () => view(button.dataset.view))
+        button.disabled = false
+      }
+      status.hidden = true
+      view('perspective')
+      new ResizeObserver(resize).observe(field)
+      resize()
+    } catch {
+      status.textContent = t('未能載入立體圖。請重新整理頁面，或確認瀏覽器支援 WebGL。', 'The 3D view could not load. Refresh the page or check that your browser supports WebGL.')
+    }
+  </script>
+</head>
+<body>
+  <div class="toolbar" aria-label="切換三維視角">
+    <button type="button" data-view="perspective" disabled>透視</button>
+    <button type="button" data-view="front" disabled>正視</button>
+    <button type="button" data-view="top" disabled>俯視 xy 平面</button>
+    <button type="button" data-view="side" disabled>側視高度</button>
+    <button type="button" data-cross="reset" hidden>重設向量</button>
+    <button type="button" data-cross="swap" hidden>交換 a、b</button>
+    <button type="button" data-cross="parallel" hidden>兩箭平行</button>
+    <button type="button" data-cross="tilted" hidden>抬高 a</button>
+    <button type="button" data-mirror="flat" hidden>1. 水平鏡面</button>
+    <button type="button" data-mirror="raised" hidden>2. 抬高並傾斜</button>
+    <button type="button" data-mirror="along" hidden>3. 沿住鏡面推</button>
+    <span id="zoom-hint">喺圖上滾動滑鼠滾輪縮放</span>
+  </div>
+  <div id="scene" aria-label="可旋轉立體圖，xy 平面有方格，向量從原點指向 P">
+    <p id="status" role="status">正在載入立體圖…</p>
+  </div>
+  <div id="cross-readout" hidden>
+    <div id="cross-equation" aria-label="向量 a 叉乘向量 b"></div>
+    <p id="cross-description" aria-live="polite"></p>
+  </div>
+</body>
+</html>

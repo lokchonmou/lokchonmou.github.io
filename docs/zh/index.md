@@ -33,6 +33,10 @@ pageClass: home-legacy
 <a class="home-apple-card" href="/zh/game-coding/" style="background-image:url('/home/processing.jpg')">
 <div class="home-apple-card-content"><h2>十個遊戲學編程</h2><p>由簡單玩法到 AI</p></div>
 </a>
+<!-- Background photo: Homa Appliances, Unsplash (Unsplash License). -->
+<a class="home-apple-card" href="/zh/robotics/" style="background-image:url('/home/robotics.jpg')">
+<div class="home-apple-card-content"><h2>Robotics</h2><p>Robotics Engineering</p></div>
+</a>
 <a class="home-apple-card" href="/zh/projects/" style="background-image:url('/home/math.jpg')">
 <div class="home-apple-card-content"><h2>Projects</h2><p>跨主題整合實作</p></div>
 </a>

@@ -58,6 +58,14 @@ export default defineConfig({
     ['meta', { name: 'robots', content: 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1' }]
   ],
 
+  vue: {
+    template: {
+      compilerOptions: {
+        isCustomElement: (tag) => tag.startsWith('mjx-')
+      }
+    }
+  },
+
   markdown: {
     lineNumbers: true,
     config: (md) => {

@@ -29,6 +29,10 @@ pageClass: home-legacy
 <a class="home-apple-card" href="/en/game-coding/" style="background-image:url('/home/processing.jpg')">
 <div class="home-apple-card-content"><h2>Game Coding</h2><p>Build gameplay step by step</p></div>
 </a>
+<!-- Background photo: Homa Appliances, Unsplash (Unsplash License). -->
+<a class="home-apple-card" href="/en/robotics/" style="background-image:url('/home/robotics.jpg')">
+<div class="home-apple-card-content"><h2>Robotics</h2><p>Robotics Engineering</p></div>
+</a>
 <a class="home-apple-card" href="/en/projects/" style="background-image:url('/home/math.jpg')">
 <div class="home-apple-card-content"><h2>Projects</h2><p>Cross-topic integration</p></div>
 </a>
