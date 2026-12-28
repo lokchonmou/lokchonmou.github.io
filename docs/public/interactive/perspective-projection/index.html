@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perspective projection</title>
+<style>
+:root{font:14px system-ui,sans-serif;color-scheme:light;--plot:#f8fafc}
+:root.dark{color-scheme:dark;--plot:#1b1d22}
+body{margin:0;padding:.5rem}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-bottom:.5rem}
+button{font:inherit;border:1px solid GrayText;border-radius:.4rem;padding:.3rem .55rem}
+button[aria-pressed=true]{font-weight:700;border-color:Highlight}
+#plot{height:clamp(250px,46vw,360px);position:relative;overflow:hidden;border:1px solid GrayText;border-radius:.45rem;background:var(--plot);touch-action:none}
+canvas{display:block}
+.label{position:absolute;pointer-events:none;background:var(--plot);padding:0 .2rem;white-space:nowrap;font-weight:650;transform:translate(-50%,-50%)}
+p{margin:.4rem 0}
+output{font-variant-numeric:tabular-nums}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div class="controls"><label for="depth"></label><input id="depth" type="range" min="5" max="10" step="0.5" value="5"><output for="depth" id="depth-value"></output></div>
+<div class="controls" id="views"></div>
+<p id="help"></p>
+<div id="plot" role="img"></div>
+<p id="legend"></p>
+<p id="result" role="status"></p>
+<script type="module">
+const zh=new URLSearchParams(location.search).get('lang')==='zh'
+const tr=(en,chinese)=>zh?chinese:en
+document.documentElement.lang=zh?'zh-Hant':'en'
+document.title=tr('Perspective projection','透視投影')
+const plot=document.querySelector('#plot')
+const depth=document.querySelector('#depth')
+const result=document.querySelector('#result')
+plot.setAttribute('aria-label',tr('3D camera, image plane and projection rays','三維相機、成像平面同投影射線'))
+document.querySelector('label').textContent=tr('Ship depth','船身深度')
+document.querySelector('#help').textContent=tr('Drag the perspective view to orbit. Scroll over the diagram to zoom.','拖動透視圖可轉視角，喺圖上滾動滑鼠滾輪可縮放。')
+document.querySelector('#legend').textContent=tr(
+  'O is the camera. The purple rectangle sits on the ship. Its corners project along the dashed rays onto the blue image plane.',
+  'O 係相機。紫色長方形標出船身範圍，四個角沿虛線投影到藍色成像平面。'
+)
+const scheme=matchMedia('(prefers-color-scheme: dark)')
+let parentRoot
+try {if(parent!==window) parentRoot=parent.document.documentElement} catch {}
+const dark=()=>parentRoot?parentRoot.classList.contains('dark'):scheme.matches
+document.documentElement.classList.toggle('dark',dark())
+result.textContent=tr('Loading 3D view…','載入三維圖…')
+
+try {
+  const [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')])
+  const vec=(x,y,z)=>new THREE.Vector3(x,y,z)
+  const origin=vec(0,0,0)
+  const centre=vec(0,0,4.5)
+  const planeDepth=2
+  const focalPixels=400
+  const scene=new THREE.Scene()
+  scene.background=new THREE.Color()
+  const renderer=new THREE.WebGLRenderer({antialias:true})
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+  plot.append(renderer.domElement)
+
+  const grid=new THREE.GridHelper(12,12,0x8697ab,0x8697ab)
+  grid.position.set(0,-.9,5)
+  grid.material.transparent=true
+  grid.material.opacity=.24
+  scene.add(grid)
+  const xyz=[vec(1,0,0),vec(0,1,0),vec(0,0,1)]
+  const lengths=[1.7,1.6,11]
+  const axes=xyz.map((direction,i)=>new THREE.ArrowHelper(direction,origin,lengths[i],0xffffff,.2,.09))
+  scene.add(...axes)
+
+  function tag(caption,position) {
+    const element=document.createElement('span')
+    element.className='label'
+    element.textContent=caption
+    plot.append(element)
+    return {element,position}
+  }
+  const labels=[
+    tag('O',vec(-.25,-.25,0)),
+    tag('X',vec(1.95,0,0)),
+    tag('Y',vec(0,1.83,0)),
+    tag('Z',vec(0,0,11.35)),
+    tag(tr('Image plane','成像平面'),vec(0,1.45,planeDepth)),
+    tag(tr('Ship','太空船'),vec(0,1,5))
+  ]
+  const plane=new THREE.Mesh(new THREE.PlaneGeometry(3.1,2.35),
+    new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:true,opacity:.18,depthWrite:false}))
+  const planeEdge=new THREE.LineSegments(new THREE.EdgesGeometry(plane.geometry),new THREE.LineBasicMaterial())
+  plane.add(planeEdge)
+  plane.position.z=planeDepth
+  scene.add(plane)
+
+  const corners=[vec(-1,-.5,0),vec(1,-.5,0),vec(1,.5,0),vec(-1,.5,0)]
+  const projected=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners),new THREE.LineBasicMaterial())
+  const projectionPatch=new THREE.Mesh(new THREE.PlaneGeometry(2,1),
+    new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:true,opacity:.48,depthWrite:false}))
+  projected.add(projectionPatch)
+  const target=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners),new THREE.LineBasicMaterial())
+  scene.add(projected,target)
+  const ship=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([
+    vec(0,.35,.65),vec(-1,-.5,0),vec(-1,-.5,0),vec(-.45,.1,-.7),
+    vec(-.45,.1,-.7),vec(0,.35,.65),vec(0,.35,.65),vec(1,-.5,0),
+    vec(1,-.5,0),vec(.45,.1,-.7),vec(.45,.1,-.7),vec(0,.35,.65),
+    vec(-.45,.1,-.7),vec(.45,.1,-.7)
+  ]),new THREE.LineBasicMaterial({transparent:true,opacity:.7}))
+  scene.add(ship)
+
+  const rayMaterial=new THREE.LineDashedMaterial({dashSize:.2,gapSize:.12,transparent:true,opacity:.7})
+  const rays=corners.map(()=>new THREE.Line(new THREE.BufferGeometry().setFromPoints([origin,origin]),rayMaterial))
+  scene.add(...rays)
+
+  const perspective=new THREE.PerspectiveCamera(40,1,.1,100)
+  const orthographic=new THREE.OrthographicCamera(-7,7,7,-7,.1,100)
+  const views=[
+    [tr('Perspective','透視'),vec(11,7,14),vec(0,1,0)],
+    [tr('Front','正視'),vec(0,0,-15),vec(0,1,0)],
+    [tr('Side','側視'),vec(17,0,4.5),vec(0,1,0)],
+    [tr('Top','俯視'),vec(0,17,4.5),vec(1,0,0)]
+  ]
+  let camera=perspective
+  let controls
+
+  function render() {
+    renderer.render(scene,camera)
+    for(const {element,position} of labels) {
+      const screen=position.clone().project(camera)
+      element.style.left=((screen.x+1)*plot.clientWidth/2)+'px'
+      element.style.top=((1-screen.y)*plot.clientHeight/2)+'px'
+    }
+  }
+
+  function resize() {
+    const {clientWidth:width,clientHeight:height}=plot
+    if(!width||!height) return
+    const aspect=width/height
+    perspective.aspect=aspect
+    perspective.fov=Math.max(40,2*Math.atan(Math.tan(Math.PI/9)/aspect)*180/Math.PI)
+    perspective.updateProjectionMatrix()
+    const half=Math.max(3.5,6.6/aspect)
+    orthographic.left=-half*aspect
+    orthographic.right=half*aspect
+    orthographic.top=half
+    orthographic.bottom=-half
+    orthographic.updateProjectionMatrix()
+    renderer.setSize(width,height)
+    render()
+  }
+
+  const buttons=views.map(([caption],i)=>{
+    const button=document.createElement('button')
+    button.type='button'
+    button.textContent=caption
+    button.addEventListener('click',()=>setView(i))
+    document.querySelector('#views').append(button)
+    return button
+  })
+
+  function setView(i) {
+    controls?.dispose()
+    const [,position,up]=views[i]
+    camera=i===0?perspective:orthographic
+    camera.position.copy(position)
+    camera.up.copy(up)
+    controls=new OrbitControls(camera,renderer.domElement)
+    controls.target.copy(centre)
+    controls.enableRotate=i===0
+    controls.enablePan=false
+    controls.minDistance=8
+    controls.maxDistance=36
+    controls.minZoom=.6
+    controls.maxZoom=3
+    controls.update()
+    controls.addEventListener('change',render)
+    buttons.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===i)))
+    resize()
+  }
+
+  function update() {
+    const z=Number(depth.value)
+    target.position.z=z
+    ship.position.z=z
+    labels[5].position.z=z
+    projected.position.z=planeDepth
+    projected.scale.setScalar(planeDepth/z)
+    rays.forEach((ray,i)=>{
+      const position=ray.geometry.getAttribute('position')
+      position.setXYZ(1,corners[i].x,corners[i].y,z)
+      position.needsUpdate=true
+      ray.geometry.computeBoundingSphere()
+      ray.computeLineDistances()
+    })
+    const edge=focalPixels/z
+    const format=value=>Number(value.toFixed(1))
+    document.querySelector('#depth-value').value='Z = '+z+' m'
+    result.textContent=tr('Image width','投影闊度')+' = '+format(2*edge)+' px ('+format(-edge)+' → +'+format(edge)+' px)'
+    render()
+  }
+
+  function applyPalette() {
+    const isDark=dark()
+    document.documentElement.classList.toggle('dark',isDark)
+    scene.background.set(isDark?0x1b1d22:0xf8fafc)
+    const blue=isDark?0x8ebcff:0x2463bd
+    const purple=isDark?0xd3a3ff:0x773eb0
+    plane.material.color.set(blue)
+    planeEdge.material.color.set(blue)
+    projected.material.color.set(blue)
+    projectionPatch.material.color.set(blue)
+    target.material.color.set(purple)
+    ship.material.color.set(purple)
+    rayMaterial.color.set(isDark?0xb9c5d8:0x526179)
+    const colors=isDark?[0xff929c,0x7cdeb1,0x85b7ff]:[0xb83e4b,0x167957,0x2463bd]
+    axes.forEach((axis,i)=>axis.setColor(new THREE.Color(colors[i])))
+    render()
+  }
+
+  depth.addEventListener('input',update)
+  setView(0)
+  applyPalette()
+  update()
+  new ResizeObserver(resize).observe(plot)
+  if(parentRoot) new MutationObserver(applyPalette).observe(parentRoot,{attributeFilter:['class']})
+  else scheme.addEventListener('change',applyPalette)
+} catch(error) {
+  console.error(error)
+  plot.hidden=true
+  depth.disabled=true
+  result.textContent=tr('The 3D view could not load. At 5 m the ship is 160 px wide. At 10 m it is 80 px wide.','未能載入三維圖。深度 5 米時闊 160 像素，10 米時闊 80 像素。')
+}
+</script>
+</body>
+</html>
