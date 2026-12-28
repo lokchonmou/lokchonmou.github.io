@@ -7,8 +7,6 @@
 <div class="interactive-card-grid">
   <a class="interactive-card interactive-card-external" href="https://lokchonmou.github.io/ab_encoder_simulator/" target="_blank" rel="noopener"><strong>AB 相編碼器模擬 ↗</strong><span>觀察 A、B 兩相訊號與旋轉方向。</span></a>
   <a class="interactive-card interactive-card-external" href="https://lokchonmou.github.io/h_bridge_simulator/" target="_blank" rel="noopener"><strong>H 橋模擬器 ↗</strong><span>探索 H 橋的切換狀態與馬達轉向。</span></a>
-  <a class="interactive-card interactive-card-external" href="https://lokchonmou.github.io/algorithmic-thinking-lab/" target="_blank" rel="noopener"><strong>演算法思維實驗室 ↗</strong><span>透過互動練習探索演算法。</span></a>
-  <a class="interactive-card interactive-card-external" href="https://lokchonmou.github.io/um-engineering-explorer/" target="_blank" rel="noopener"><strong>澳大工程升學探索站 ↗</strong><span>比較六個工程方向，按興趣探索升學選擇。</span></a>
   <a class="interactive-card" href="/interactive/AStar/index.html" target="_blank"><strong>🗺️ A* 尋路</strong><span>A* 路徑搜尋視覺化。</span></a>
   <a class="interactive-card" href="/interactive/wavefront/index.html" target="_blank"><strong>🌊 Wavefront</strong><span>波前傳播與路徑規劃。</span></a>
   <a class="interactive-card" href="/interactive/mazeGenerator/index.html" target="_blank"><strong>🌀 迷宮生成器</strong><span>逐步觀察迷宮生成過程。</span></a>
@@ -49,55 +47,3 @@
 </div>
 
 > 標示「↗」的作品會前往獨立 GitHub Pages；其餘作品均由本站提供。
-
-## GitHub 公開專案
-
-以下是 [lokchonmou 的 GitHub 公開 repositories](https://github.com/lokchonmou?tab=repositories) 索引。點擊專案名稱即可查看原始碼或專案資料。
-
-- [ab_encoder_simulator](https://github.com/lokchonmou/ab_encoder_simulator)
-- [algorithmic-thinking-lab](https://github.com/lokchonmou/algorithmic-thinking-lab)
-- [arduino-holder](https://github.com/lokchonmou/arduino-holder)
-- [arduino2processing_template](https://github.com/lokchonmou/arduino2processing_template)
-- [awesome-browser-data-science-libraries](https://github.com/lokchonmou/awesome-browser-data-science-libraries)
-- [ball_and_beam](https://github.com/lokchonmou/ball_and_beam)
-- [color_to_rgb_led](https://github.com/lokchonmou/color_to_rgb_led)
-- [connectFour](https://github.com/lokchonmou/connectFour)
-- [crush_gear](https://github.com/lokchonmou/crush_gear)
-- [cycloidal-gears](https://github.com/lokchonmou/cycloidal-gears)
-- [drawing-bot-interface](https://github.com/lokchonmou/drawing-bot-interface)
-- [drawing_art_line_map_mode](https://github.com/lokchonmou/drawing_art_line_map_mode)
-- [drawing_bot_svg](https://github.com/lokchonmou/drawing_bot_svg)
-- [duty-scheduler](https://github.com/lokchonmou/duty-scheduler)
-- [editorial-review](https://github.com/lokchonmou/editorial-review)
-- [excelCombineSplit](https://github.com/lokchonmou/excelCombineSplit)
-- [frequency_generator](https://github.com/lokchonmou/frequency_generator)
-- [halftone_generator](https://github.com/lokchonmou/halftone_generator)
-- [HiwonderLineFollower](https://github.com/lokchonmou/HiwonderLineFollower)
-- [h_bridge_simulator](https://github.com/lokchonmou/h_bridge_simulator)
-- [intelligent-partner](https://github.com/lokchonmou/intelligent-partner)
-- [learn_programming_by_making_10_games](https://github.com/lokchonmou/learn_programming_by_making_10_games)
-- [line-follower-simulator](https://github.com/lokchonmou/line-follower-simulator)
-- [lineFollowerSim](https://github.com/lokchonmou/lineFollowerSim)
-- [line_following_robot](https://github.com/lokchonmou/line_following_robot)
-- [lokchonmou.github.io](https://github.com/lokchonmou/lokchonmou.github.io)
-- [Neopixel-clock](https://github.com/lokchonmou/Neopixel-clock)
-- [nonogram_AI](https://github.com/lokchonmou/nonogram_AI)
-- [path_planner](https://github.com/lokchonmou/path_planner)
-- [PCB-line-following-robot](https://github.com/lokchonmou/PCB-line-following-robot)
-- [pdfCombineAndSplit](https://github.com/lokchonmou/pdfCombineAndSplit)
-- [pdf_noteshrink](https://github.com/lokchonmou/pdf_noteshrink)
-- [PhotoStudio](https://github.com/lokchonmou/PhotoStudio)
-- [processingscope](https://github.com/lokchonmou/processingscope)
-- [projectionInteraction](https://github.com/lokchonmou/projectionInteraction)
-- [ps2ControlMotorBoard](https://github.com/lokchonmou/ps2ControlMotorBoard)
-- [RGB_detector](https://github.com/lokchonmou/RGB_detector)
-- [robot_arm_mouse](https://github.com/lokchonmou/robot_arm_mouse)
-- [rubik_cube_solver](https://github.com/lokchonmou/rubik_cube_solver)
-- [Self_balance](https://github.com/lokchonmou/Self_balance)
-- [Servo_tester_improved](https://github.com/lokchonmou/Servo_tester_improved)
-- [StatPlot](https://github.com/lokchonmou/StatPlot)
-- [sudoku_solution](https://github.com/lokchonmou/sudoku_solution)
-- [the_game_line](https://github.com/lokchonmou/the_game_line)
-- [ucar](https://github.com/lokchonmou/ucar)
-- [um-engineering-explorer](https://github.com/lokchonmou/um-engineering-explorer)
-- [wordBloom](https://github.com/lokchonmou/wordBloom)
