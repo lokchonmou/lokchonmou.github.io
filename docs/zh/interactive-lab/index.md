@@ -5,6 +5,8 @@
 ## 教學與演算法
 
 <div class="interactive-card-grid">
+  <a class="interactive-card interactive-card-external" href="https://lokchonmou.github.io/ab_encoder_simulator/" target="_blank" rel="noopener"><strong>AB 相編碼器模擬 ↗</strong><span>觀察 A、B 兩相訊號與旋轉方向。</span></a>
+  <a class="interactive-card interactive-card-external" href="https://lokchonmou.github.io/h_bridge_simulator/" target="_blank" rel="noopener"><strong>H 橋模擬器 ↗</strong><span>探索 H 橋的切換狀態與馬達轉向。</span></a>
   <a class="interactive-card" href="/interactive/AStar/index.html" target="_blank"><strong>🗺️ A* 尋路</strong><span>A* 路徑搜尋視覺化。</span></a>
   <a class="interactive-card" href="/interactive/wavefront/index.html" target="_blank"><strong>🌊 Wavefront</strong><span>波前傳播與路徑規劃。</span></a>
   <a class="interactive-card" href="/interactive/mazeGenerator/index.html" target="_blank"><strong>🌀 迷宮生成器</strong><span>逐步觀察迷宮生成過程。</span></a>
@@ -18,6 +20,7 @@
 ## 遊戲與模擬
 
 <div class="interactive-card-grid">
+  <a class="interactive-card interactive-card-external" href="https://lokchonmou.github.io/wordBloom/" target="_blank" rel="noopener"><strong>WordBloom 英語詞彙遊戲 ↗</strong><span>透過氣球遊戲練習學術英語詞彙。</span></a>
   <a class="interactive-card" href="/interactive/Breakout/index.html" target="_blank"><strong>🟦 Breakout</strong><span>經典磚塊遊戲與碰撞示範。</span></a>
   <a class="interactive-card" href="/interactive/Pong/index.html" target="_blank"><strong>🏓 Pong</strong><span>反應速度與簡單 AI。</span></a>
   <a class="interactive-card" href="/interactive/Artillery/index.html" target="_blank"><strong>💥 Artillery</strong><span>角度、力度與拋物線遊戲。</span></a>
@@ -33,6 +36,7 @@
 ## 實用工具
 
 <div class="interactive-card-grid">
+  <a class="interactive-card interactive-card-external" href="https://lokchonmou.github.io/PhotoStudio/" target="_blank" rel="noopener"><strong>PhotoStudio 相片工作室 ↗</strong><span>在瀏覽器開啟相片工具。</span></a>
   <a class="interactive-card" href="/interactive/roll-call/index.html" target="_blank"><strong>🔔 點名器</strong><span>課堂點名應急工具。</span></a>
   <a class="interactive-card" href="/interactive/quiz-buzzer/index.html" target="_blank"><strong>🚨 搶答機</strong><span>三組按鈕、鎖定與重設示範。</span></a>
   <a class="interactive-card interactive-card-external" href="https://lokchonmou.github.io/pdf_noteshrink/" target="_blank" rel="noopener"><strong>📄 PDF Noteshrink ↗</strong><span>壓縮掃描筆記並改善可讀性。</span></a>
