@@ -83,6 +83,35 @@ $$
 {}^AT_B=\begin{bmatrix}r_{11}&r_{12}&t_x\\r_{21}&r_{22}&t_y\\0&0&1\end{bmatrix}.
 $$
 
+The general 2D form is
+
+$$
+T(\theta,t_x,t_y)=
+\begin{bmatrix}
+\cos\theta&-\sin\theta&t_x\\
+\sin\theta&\cos\theta&t_y\\
+0&0&1
+\end{bmatrix}.
+$$
+
+::: tip Calculate in GeoGebra
+
+Open [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) and select **CAS**. First define the general form $T(\theta,t_x,t_y)$ once. In the input, use `x` for $t_x$ and `y` for $t_y$.
+
+```text
+T(θ,x,y) := {{cos(θ),-sin(θ),x},{sin(θ),cos(θ),y},{0,0,1}}
+```
+
+Now generate the camera matrix $\,{}^AT_B$ as `T_{AB}`. The arguments are the angle and the two position components. Add `°` to the angle.
+
+```text
+T_{AB} := T(90°,2,1)
+```
+
+Keep `T_{AB}` in the same CAS worksheet. We will reuse it in Section 3.
+
+:::
+
 ::: info The same layout in 3D
 
 Use a $3\times3$ rotation block and a $3\times1$ position column. The first three columns give the axes, the fourth gives the origin, and the bottom row is $[0\quad0\quad0\quad1]$.
@@ -135,13 +164,23 @@ $$
 =\begin{bmatrix}-\frac{\sqrt{2}}{2}&-\frac{\sqrt{2}}{2}&2\\\frac{\sqrt{2}}{2}&-\frac{\sqrt{2}}{2}&2\\0&0&1\end{bmatrix}.
 $$
 
-Check the product in GeoGebra.
+::: tip Calculate in GeoGebra
+
+In the same CAS worksheet, keep `T_{AB}` from Section 2. Use the same function to generate the marker pose $\,{}^BT_C$ as `T_{BC}`. The angle is $45^\circ$ and the origin is $(1,0)$ in $B$.
 
 ```text
-m = {{0,-1,2},{1,0,1},{0,0,1}}
-n = {{sqrt(2)/2,-sqrt(2)/2,1},{sqrt(2)/2,sqrt(2)/2,0},{0,0,1}}
-m * n
+T_{BC} := T(45°,1,0)
 ```
+
+Then calculate $\,{}^AT_C$ using the two named matrices. Enter
+
+```text
+T_{AC} := T_{AB} * T_{BC}
+```
+
+The last column should be $(2,2,1)^T$. Keep `T_{AC}` for Section 4.
+
+:::
 
 ### Read the block's pose in the base frame
 
@@ -167,7 +206,7 @@ The gripper tip is at $(3,2)$ in base frame $A$, and its axes point along the ba
 
 <iframe :src="withBase('/interactive/m6-frame-diagram/index.html?lang=en&amp;frames=inverse&amp;diagram=only')" title="Frame diagram: A, C and G in base coordinates" style="display:block;width:100%;height:315px;border:0"></iframe>
 
-We already know $\,{}^AT_C$. The gripper pose $\,{}^AT_G$ goes from gripper coordinates to base coordinates. Use <code>Invert(g)</code> in GeoGebra to get $\,{}^GT_A$, then use <code>Invert(g) * (m * n)</code> to find the block pose in $G$.
+Section 3 gave us $\,{}^AT_C$. The gripper pose $\,{}^AT_G$ converts gripper coordinates to base coordinates. To go from the base to the gripper, invert it to get $\,{}^GT_A$. Then use $\,{}^GT_A$ and the existing $\,{}^AT_C$ to find the block pose in $G$.
 
 $$
 {}^AT_G=\begin{bmatrix}1&0&3\\0&1&2\\0&0&1\end{bmatrix},
@@ -182,10 +221,18 @@ C\xrightarrow{{}^AT_C}A\xrightarrow{{}^GT_A}G,\qquad
 {}^GT_C={}^GT_A\,{}^AT_C.
 $$
 
+::: tip Calculate in GeoGebra
+
+Keep `T_{AC}` from Section 3. Use the same function to generate the gripper pose $\,{}^AT_G$ as `T_{AG}`, then invert it to get $\,{}^GT_A$. Finally multiply by `T_{AC}` to get $\,{}^GT_C$.
+
 ```text
-g = {{1,0,3},{0,1,2},{0,0,1}}
-Invert(g) * (m * n)
+T_{AG} := T(0°,3,2)
+T_{GA} := Invert(T_{AG})
+T_{GC} := T_{GA} * T_{AC}
 ```
+
+:::
+
 
 $$
 {}^GT_C=\begin{bmatrix}1&0&-3\\0&1&-2\\0&0&1\end{bmatrix}
@@ -261,7 +308,7 @@ The final point changes from $(2,2)$ to $(-1,3)$ when you switch the order.
 
 ## Exercises
 
-Use GeoGebra. In each workcell, $A$ is the chassis of a reference vehicle, $B$ is a camera mounted on a second vehicle, and $C$ is the AprilTag frame on a block on the work surface. Frame $G$ is the gripper on a separate vehicle. Give each result as a matrix, then read off the origin and the two axis directions, or give the signed rotation angle.
+Use **CAS** in GeoGebra. For each question, define `T(θ,x,y)` once in a new worksheet as above. Read the angle and origin from each given pose, then generate named matrices, for example `T_{AB} := T(90°,1,2)` in Question 1. Calculate `T_{AC} := T_{AB} * T_{BC}`. To reverse a transformation, use `Invert`, for example `T_{CB} := Invert(T_{BC})`. In each workcell, $A$ is the chassis of a reference vehicle, $B$ is a camera mounted on a second vehicle, and $C$ is the AprilTag frame on a block on the work surface. Frame $G$ is the gripper on a separate vehicle. Give each result as a matrix, then read off the origin and the two axis directions, or give the signed rotation angle.
 
 ### 1. A cobot at a sorting station
 

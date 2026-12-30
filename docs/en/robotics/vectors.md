@@ -151,7 +151,80 @@ Drag the view to turn it. Click **Top view: xy** to see where P sits above the g
 
 To find the magnitude, square the components, add them and take the square root: $\sqrt{3^2+2^2+4^2}=\sqrt{29}$.
 
-## 4. Dot product (點積) | Can we multiply two vectors?
+## 4. Get started with GeoGebra Calculator Suite
+
+Use [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) for this course. Open the mode selector at the top and choose **CAS** for the calculations below. CAS can keep an expression in symbolic form. Choose **Graphing** to see arrows on the coordinate grid, or **3D** to view them in space.
+
+<img :src="withBase('/robotics/geogebra-m1/cas-vector-en.webp')" alt="GeoGebra Calculator Suite desktop, CAS selected, showing the vector u with components 2, 1, 3" style="display: block; width: 45%; height: auto; margin-inline: auto;">
+
+The top selector shows CAS. The input row is below the algebra results. The screenshot shows the result after entering `u := (2, 1, 3)`.
+
+### Use the GeoGebra keyboard
+
+Click the input row to show the on-screen keyboard. Open **#&¬** to find the vector template and cross-product key. Open **123** for the ordinary multiplication key.
+
+<div style="display: flex; justify-content: center; align-items: flex-start; gap: 4%;">
+  <figure style="width: 45%; margin: 0;">
+    <svg viewBox="340 1060 1360 450" role="img" aria-label="Vector template and cross-product keys circled in red on the #&¬ keyboard" style="display: block; width: 100%; height: auto;">
+      <image :href="withBase('/robotics/geogebra-m1/keyboard-symbols.jpg')" width="2024" height="1510" />
+      <circle cx="592" cy="1368" r="37" fill="none" stroke="#e21b2d" stroke-width="7" />
+      <circle cx="1292" cy="1192" r="37" fill="none" stroke="#e21b2d" stroke-width="7" />
+    </svg>
+    <figcaption style="font-size: 0.85rem;">**#&¬** · The left circle marks the vector template. The right circle marks the cross-product key.</figcaption>
+  </figure>
+  <figure style="width: 45%; margin: 0;">
+    <svg viewBox="340 1060 1360 450" role="img" aria-label="Multiplication key circled in red on the 123 keyboard" style="display: block; width: 100%; height: auto;">
+      <image :href="withBase('/robotics/geogebra-m1/keyboard-numbers.jpg')" width="2024" height="1510" />
+      <circle cx="1445" cy="1192" r="37" fill="none" stroke="#e21b2d" stroke-width="7" />
+    </svg>
+    <figcaption style="font-size: 0.85rem;">**123** · The circle marks the multiplication key.</figcaption>
+  </figure>
+</div>
+
+To enter a column vector, select the circled vector template and fill its entries from top to bottom. Add a row if you need a third component. You can also type the coordinates as shown below. For the dot product of vectors in CAS, use the ordinary multiplication key **×** between the two vectors. For the cross product, use **⊗** on the symbols keyboard or the `Cross` command.
+
+::: tip Enter vectors in GeoGebra
+
+1. Select **CAS**. Click the input row.
+2. Type each line and press **Enter** before typing the next one.
+
+```text
+u := (2, 1)
+v := (-1, 3)
+u + v
+u - v
+2 * u
+```
+
+The results are $(1,4)$, $(3,-2)$ and $(4,2)$. Each pair gives the horizontal and vertical components. In CAS, use `:=` to name an expression. For three components, enter a triple such as `w := (2, 1, 3)`.
+
+To draw an arrow in **Graphing**, enter `Vector((0, 0), (2, 1))`. The two points give the start and end of the arrow. Use `Vector((0, 0, 0), (2, 1, 3))` in **3D**. In the graphing views, a coordinate pair or triple on its own can create a point. Use `Vector` when you need an arrow.
+
+Try `sqrt(2^2 + 1^2)` in CAS to find the length of $u$. Predict the result before pressing Enter.
+:::
+
+### Set up Exam Mode
+
+Use the installed **Calculator Suite desktop app** for this step. Save your work first. The web app cannot lock down the device for an exam.
+
+1. Open **Main Menu** and select **Exam Mode**.
+2. In **Start Exam**, select **GeoGebra Calculator Suite** if that is the mode your teacher has approved. Other entries are for specific exam rules.
+3. Select **Start** when instructed. Read the on-screen instructions. Exam Mode restricts access to other resources and may use full screen.
+4. When the teacher ends the test, use the app's exit or end-exam control and follow the confirmation. Check the exam status before leaving.
+
+<div style="display: flex; justify-content: center; align-items: flex-start; gap: 4%;">
+  <img :src="withBase('/robotics/geogebra-m1/exam-menu-en.webp')" alt="GeoGebra desktop Main Menu with Exam Mode visible" style="display: block; width: 45%; height: auto; ">
+  <img :src="withBase('/robotics/geogebra-m1/exam-setup-en.webp')" alt="Start Exam dialog with GeoGebra Calculator Suite selected and Start and Cancel buttons" style="display: block; width: 45%; height: auto; ">
+</div>
+
+::: tip Practise the setup
+
+Open **Main Menu → Exam Mode** and locate the **Start Exam** screen. Select **Cancel** to return to your work. Start a practice exam only when your teacher asks you to. Available options can vary by platform and app version. If the menu item is missing, check the installed app and your school's instructions.
+
+[GeoGebra Exam Mode help](https://help.geogebra.org/hc/en-us/articles/10469645779229-Exam-Mode) · [GeoGebra on Tests](https://www.geogebra.org/exam)
+:::
+
+## 5. Dot product (點積) | Can we multiply two vectors?
 
 We can add and subtract vectors. We can also multiply a vector by a number. How can we multiply <strong><u>two vectors</u></strong>? One way is the dot product. It gives a scalar.
 
@@ -265,7 +338,7 @@ The minus sign means the force presses into the mirror, opposite to $\hat n$. **
 
 :::
 
-## 5. Cross product (叉積) | Find a direction at right angles
+## 6. Cross product (叉積) | Find a direction at right angles
 
 The dot product gives a scalar. The cross product $\vec{a}\times\vec{b}$ gives <strong><u>a new vector</u></strong>. When the two arrows form a plane, their cross product is perpendicular (垂直) to that plane.
 
@@ -293,7 +366,38 @@ Red is $\vec{a}$, green is $\vec{b}$, and blue is their cross product. The shade
 Use your right hand to predict whether the blue arrow points to $+z$ or $-z$. Click **Swap a and b**. Does the direction change? Does the length change? Then click **Make parallel** and look at the area and the cross product.
 :::
 
-## 6. Practice
+## 7. Calculate dot and cross products in GeoGebra
+
+Predict the type of each result before calculating. Use **CAS** for the commands below. Enter one line at a time.
+
+::: tip Calculate in GeoGebra | Dot product
+
+```text
+u := (2, 1, 3)
+v := (0, 2, 1)
+Dot(u, v)
+```
+
+In CAS, you can also enter `u * v` using the **×** key on the 123 keyboard. GeoGebra evaluates the product of these vectors as the dot product. The result is $5$. Check it by hand with $2(0)+1(2)+3(1)=5$. `Dot` also accepts two-component vectors.
+
+:::
+
+::: tip Calculate in GeoGebra | Cross product
+
+Use the **⊗** key on the #&¬ keyboard between `u` and `v`, or enter `Cross(u, v)`. Swap the vectors to check the direction.
+
+```text
+Cross(u, v)
+Cross(v, u)
+```
+
+The results are $(-5,-2,4)$ and $(5,2,-4)$. They point in opposite directions. For two-component inputs, GeoGebra's `Cross` returns the $z$ component of the cross product. Use three components to obtain the full 3D vector.
+
+If you have already used the names $u$ and $v$ in your work, edit their values or open a new worksheet after saving. You can also enter `Dot((2, 1, 3), (0, 2, 1))` or `Cross((2, 1, 3), (0, 2, 1))` directly.
+
+:::
+
+## 8. Practice
 
 ### Multiple-choice questions (概念選擇題)
 
@@ -343,19 +447,48 @@ Pick one answer for each question. Try to explain your choice in one sentence.
 
 ### Check with GeoGebra
 
-Pick an operation and predict if the answer is a scalar or a vector. Check your answer in GeoGebra and explain what it means. You can show the tool result.
+There are three questions in each group. Predict the result, use GeoGebra to check it, then explain what it means. Use CAS and the commands in Sections 4 and 7. For a cross product, also swap the order.
 
-1. Given $A(-2,1)$ and $B(1,5)$, find $\overrightarrow{AB}$ and its length. What does each answer tell you?
-2. Given $\vec{a}=\begin{bmatrix}2\\-1\end{bmatrix}$ and $\vec{b}=\begin{bmatrix}-3\\4\end{bmatrix}$, find $\vec{a}+\vec{b}$ and $\vec{a}-\vec{b}$. Which tip does the difference start from, and where does it point?
-3. Given $\vec{F}=\begin{bmatrix}5\\12\end{bmatrix}\,\mathrm N$ and $\vec{d}=\begin{bmatrix}0\\2\end{bmatrix}\,\mathrm m$, find the work done. Which part of the force does work?
-4. Given $\vec{a}=\begin{bmatrix}2\\0\\1\end{bmatrix}$ and $\vec{b}=\begin{bmatrix}0\\2\\0\end{bmatrix}$, find $\vec{a}\times\vec{b}$. Swap the order and check. Compare the two directions and lengths.
+#### A. Displacement and magnitude
+
+1. $A(-2,1)$ and $B(1,5)$. Find $\overrightarrow{AB}$ and its length.
+2. $A(3,-2)$ and $B(-1,1)$. Find $\overrightarrow{AB}$ and its length.
+3. $A(1,2,3)$ and $B(3,1,5)$. Find $\overrightarrow{AB}$ and its length.
+
+#### B. Add, subtract and scale
+
+For each question, find $\vec a+\vec b$, $\vec a-\vec b$ and $2\vec a$.
+
+4. $\vec a=\begin{bmatrix}2\\-1\end{bmatrix}$, $\vec b=\begin{bmatrix}-3\\4\end{bmatrix}$.
+5. $\vec a=\begin{bmatrix}-1\\3\end{bmatrix}$, $\vec b=\begin{bmatrix}4\\2\end{bmatrix}$.
+6. $\vec a=\begin{bmatrix}1\\-2\\3\end{bmatrix}$, $\vec b=\begin{bmatrix}2\\1\\-1\end{bmatrix}$.
+
+#### C. Dot product
+
+7. $\vec F=\begin{bmatrix}5\\12\end{bmatrix}\,\mathrm N$, $\vec d=\begin{bmatrix}0\\2\end{bmatrix}\,\mathrm m$. Find the work and identify the force component that does work.
+8. Find $\vec a\cdot\vec b$ for $\vec a=\begin{bmatrix}3\\-2\end{bmatrix}$ and $\vec b=\begin{bmatrix}4\\6\end{bmatrix}$. What does the result tell you about the angle?
+9. Find $\vec a\cdot\vec b$ for $\vec a=\begin{bmatrix}1\\2\\-3\end{bmatrix}$ and $\vec b=\begin{bmatrix}2\\-1\\2\end{bmatrix}$. Is the angle acute or obtuse?
+
+#### D. Cross product
+
+10. $\vec a=\begin{bmatrix}2\\0\\1\end{bmatrix}$, $\vec b=\begin{bmatrix}0\\2\\0\end{bmatrix}$. Find $\vec a\times\vec b$ and $\vec b\times\vec a$.
+11. $\vec a=\begin{bmatrix}1\\2\\0\end{bmatrix}$, $\vec b=\begin{bmatrix}0\\1\\3\end{bmatrix}$. Find both orders and compare their lengths.
+12. $\vec a=\begin{bmatrix}2\\-1\\3\end{bmatrix}$, $\vec b=\begin{bmatrix}4\\-2\\6\end{bmatrix}$. Find both orders. Explain the result using the area of the parallelogram.
 
 ::: details GeoGebra check answers
 
-1. $\overrightarrow{AB}=\begin{bmatrix}3\\4\end{bmatrix}$ means 3 right and 4 up. Its length, 5, is the straight-line distance.
-2. The sum is $\begin{bmatrix}-1\\3\end{bmatrix}$ and the difference is $\begin{bmatrix}5\\-5\end{bmatrix}$. With both arrows starting at the same point, the difference points from the tip of $\vec{b}$ to the tip of $\vec{a}$.
-3. $\vec{F}\cdot\vec{d}=24\,\mathrm J$. The motion is along $y$, so only the $y$ component does work.
-4. $\vec{a}\times\vec{b}=\begin{bmatrix}-2\\0\\4\end{bmatrix}$ and $\vec{b}\times\vec{a}=\begin{bmatrix}2\\0\\-4\end{bmatrix}$. They point in opposite directions. Both have length $2\sqrt5$.
+1. $(3,4)$, length $5$.
+2. $(-4,3)$, length $5$.
+3. $(2,-1,2)$, length $3$.
+4. Sum $(-1,3)$, difference $(5,-5)$, $2\vec a=(4,-2)$.
+5. Sum $(3,5)$, difference $(-5,1)$, $2\vec a=(-2,6)$.
+6. Sum $(3,-1,2)$, difference $(-1,-3,4)$, $2\vec a=(2,-4,6)$.
+7. $24\,\mathrm J$. Only the $y$ component contributes.
+8. $0$. The two non-zero vectors are perpendicular, so the angle is $90^\circ$.
+9. $-6$. The angle is obtuse.
+10. $(-2,0,4)$ and $(2,0,-4)$.
+11. $(6,-3,1)$ and $(-6,3,-1)$. Both have length $\sqrt{46}$.
+12. Both are $(0,0,0)$. The vectors are parallel, so the area is zero.
 
 :::
 

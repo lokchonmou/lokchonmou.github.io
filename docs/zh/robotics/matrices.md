@@ -136,13 +136,33 @@ $$
 \begin{bmatrix}2&2\\0&1\end{bmatrix}
 $$
 
-在 [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) 嘅繪圖計數機，逐行輸入以下三行，每次按 Enter。留意每組內層大括號係一行。 [GeoGebra 矩陣文件](https://geogebra.github.io/docs/manual/en/Matrices/)
+::: tip 用 GeoGebra 計算
+
+1. 開啟 [GeoGebra Calculator Suite](https://www.geogebra.org/calculator)，選 **運算區（CAS）**。如果工作頁已經定義咗 $A$ 或 $B$，先儲存，再開新工作頁。
+2. 用上面例題嘅兩個矩陣。逐行輸入，每行按 **Enter**。
 
 ```text
-A = {{1, 1}, {2, 4}}
-v = {{5}, {3}}
-A * v
+A := {{2, 0}, {0, 1}}
+B := {{1, 1}, {0, 1}}
+A * B
+B * A
 ```
+
+每組內層大括號代表一行。`A` 嘅兩行分別係 `{2, 0}` 同 `{0, 1}`。兩個矩陣都係兩行兩欄。用 `*` 按輸入次序相乘。
+
+按次序讀兩個結果。
+
+$$
+AB=\begin{bmatrix}2&2\\0&1\end{bmatrix},
+\qquad
+BA=\begin{bmatrix}2&1\\0&1\end{bmatrix}.
+$$
+
+$AB$ 右上角用 $A$ 第 1 行同 $B$ 第 2 欄，得到 $2(1)+0(1)=2$。到 $BA$，用 $B$ 第 1 行同 $A$ 第 2 欄，得到 $1(0)+1(1)=1$。
+
+[GeoGebra 矩陣文件](https://geogebra.github.io/docs/manual/en/Matrices/)
+
+:::
 
 ::: tip 想一想🤔
 
@@ -166,7 +186,7 @@ $$
 
 ### A. GeoGebra 計算（8 題）
 
-全部用 [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) 嘅繪圖計數機計算。每題重新定義矩陣，記低結果同尺寸。例如 $\begin{bmatrix}1&2\\3&4\end{bmatrix}$ 輸入為 <code v-pre>{{1, 2}, {3, 4}}</code>。
+全部用 [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) 嘅運算區（CAS）計算。每題重新定義矩陣，記低結果同尺寸。例如 $\begin{bmatrix}1&2\\3&4\end{bmatrix}$ 輸入為 <code v-pre>{{1, 2}, {3, 4}}</code>。
 
 | 題 | 已知矩陣 | 用 GeoGebra 計 |
 | --- | --- | --- |

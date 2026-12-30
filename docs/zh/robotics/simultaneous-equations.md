@@ -3,6 +3,7 @@ title: 聯立方程組
 ---
 
 <script setup>
+import { withBase } from 'vitepress'
 import "./equation-tables.css"
 </script>
 
@@ -45,15 +46,54 @@ $$
 
 ## 3. 用 GeoGebra 求解，再代回
 
-開啟 [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) 嘅「繪圖計數機（Graphing Calculator）」。喺輸入列分三次輸入，每次按 Enter。每組內層大括號代表矩陣嘅一行，所以右邊嘅 $b$ 有兩行，每行一個數。 [GeoGebra 矩陣用法](https://geogebra.github.io/docs/manual/en/Matrices/)
+開啟 [GeoGebra Calculator Suite](https://www.geogebra.org/calculator)，呢個例題選 **運算區（CAS）**。先輸入係數矩陣同總數欄，再乘以係數矩陣嘅反矩陣。
+
+::: tip 用 GeoGebra 計算
+
+1. 選 **運算區**，按輸入列。輸入第一行後按 **Enter**，再逐行輸入其餘兩行。
 
 ```text
-A = {{1, 1}, {2, 4}}
-b = {{8}, {22}}
-Invert(A) * b
+A := {{1, 1}, {2, 4}}
+b := {{8}, {22}}
+A^(-1) * b
 ```
 
-結果應該係 $\begin{bmatrix}5\\3\end{bmatrix}$。按原定次序讀出 **5 隻雞、3 隻兔**。代回兩個條件：$5+3=8$，而 $2(5)+4(3)=22$。
+2. `A` 第一行 `{1, 1}` 對應 $x+y=8$，第二行 `{2, 4}` 對應 $2x+4y=22$。每組內層大括號係一行。`b` 有兩行，每行一個數。
+3. 由上至下讀結果，就得到 $x=5$、$y=3$。
+4. 輸入 `Invert(A) * b` 核對。當 $A$ 有反矩陣時，兩種寫法會得到同一個結果。乘法次序保持 $A^{-1}b$。
+
+:::
+
+<div style="display: flex; justify-content: center; align-items: flex-start; gap: 4%;">
+  <figure style="width: 45%; margin: 0;">
+    <svg viewBox="250 275 325 500" role="img" aria-label="GeoGebra 運算區中紅圈標示 A、b 同答案欄" style="display: block; width: 100%; height: auto;">
+      <image :href="withBase('/robotics/geogebra-m2/inverse.jpg')" width="1566" height="1346" />
+      <g fill="none" stroke="#e21b2d" stroke-width="5">
+        <ellipse cx="400" cy="360" rx="130" ry="53" />
+        <ellipse cx="380" cy="510" rx="105" ry="61" />
+        <ellipse cx="395" cy="706" rx="58" ry="52" />
+      </g>
+    </svg>
+    <figcaption style="font-size: 0.85rem;">由上至下嘅紅圈分別係 <strong>A</strong>、<strong>b</strong> 同答案欄。</figcaption>
+  </figure>
+  <figure style="width: 45%; margin: 0;">
+    <svg viewBox="145 900 690 446" role="img" aria-label="GeoGebra 符號鍵盤上用紅圈標示 Matrix 模板鍵" style="display: block; width: 100%; height: auto;">
+      <image :href="withBase('/robotics/geogebra-m2/keyboard.jpg')" width="1566" height="1346" />
+      <circle cx="503" cy="1204" r="39" fill="none" stroke="#e21b2d" stroke-width="6" />
+    </svg>
+    <figcaption style="font-size: 0.85rem;">喺鍵盤打開 <strong>#&amp;¬</strong>。紅圈係 <strong>Matrix</strong> 模板鍵。</figcaption>
+  </figure>
+</div>
+
+::: tip 用鍵盤輸入矩陣
+
+按上圖嘅 **Matrix** 鍵插入矩陣模板，再逐行填數。呢題嘅 $A$ 有兩行兩欄，$b$ 有兩行一欄。你亦可以照上面嘅指令直接輸入大括號。
+
+:::
+
+代入 5 隻雞、3 隻兔核對原本兩個條件。頭數係 $5+3=8$，腳數係 $2(5)+4(3)=22$。
+
+[GeoGebra 矩陣用法](https://geogebra.github.io/docs/manual/en/Matrices/) · [Invert 指令](https://geogebra.github.io/docs/manual/en/commands/Invert/)
 
 ## 4. 兩種門票
 

@@ -136,13 +136,33 @@ $$
 \begin{bmatrix}2&2\\0&1\end{bmatrix}
 $$
 
-Open Graphing Calculator in [GeoGebra Calculator Suite](https://www.geogebra.org/calculator). Enter these three lines one at a time. Each inner pair of braces gives one row. [GeoGebra matrix documentation](https://geogebra.github.io/docs/manual/en/Matrices/)
+::: tip Calculate in GeoGebra
+
+1. Open [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) and select **CAS**. Save your previous work and open a fresh worksheet if $A$ or $B$ is already defined.
+2. Use the two matrices in the example above. Enter one line at a time and press **Enter** after each line.
 
 ```text
-A = {{1, 1}, {2, 4}}
-v = {{5}, {3}}
-A * v
+A := {{2, 0}, {0, 1}}
+B := {{1, 1}, {0, 1}}
+A * B
+B * A
 ```
+
+Each inner pair of braces is one row. For `A`, the rows are `{2, 0}` and `{0, 1}`. Both matrices have 2 rows and 2 columns. The `*` key multiplies the matrices in the order you enter them.
+
+Read the two results in order.
+
+$$
+AB=\begin{bmatrix}2&2\\0&1\end{bmatrix},
+\qquad
+BA=\begin{bmatrix}2&1\\0&1\end{bmatrix}.
+$$
+
+For the top-right entry of $AB$, use row 1 of $A$ and column 2 of $B$. This gives $2(1)+0(1)=2$. In $BA$, row 1 of $B$ and column 2 of $A$ give $1(0)+1(1)=1$.
+
+[GeoGebra matrix documentation](https://geogebra.github.io/docs/manual/en/Matrices/)
+
+:::
 
 ::: tip Think about it 🤔
 
@@ -166,7 +186,7 @@ The top-right entry of $BA$ is $1(0)+1(1)=1$. In $AB$ it is 2, so $AB\ne BA$.
 
 ### A. GeoGebra calculations (8 questions)
 
-Use Graphing Calculator in [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) for every calculation. Enter the given matrices and record the result and its size. For example, enter $\begin{bmatrix}1&2\\3&4\end{bmatrix}$ as <code v-pre>{{1, 2}, {3, 4}}</code>.
+Use CAS in [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) for every calculation. Enter the given matrices and record the result and its size. For example, enter $\begin{bmatrix}1&2\\3&4\end{bmatrix}$ as <code v-pre>{{1, 2}, {3, 4}}</code>.
 
 | Question | Given matrices | Calculate in GeoGebra |
 | --- | --- | --- |

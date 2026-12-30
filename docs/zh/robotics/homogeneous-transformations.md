@@ -83,6 +83,35 @@ $$
 {}^AT_B=\begin{bmatrix}r_{11}&r_{12}&t_x\\r_{21}&r_{22}&t_y\\0&0&1\end{bmatrix}.
 $$
 
+2D 通式係
+
+$$
+T(\theta,t_x,t_y)=
+\begin{bmatrix}
+\cos\theta&-\sin\theta&t_x\\
+\sin\theta&\cos\theta&t_y\\
+0&0&1
+\end{bmatrix}.
+$$
+
+::: tip 用 GeoGebra 計算
+
+開啟 [GeoGebra Calculator Suite](https://www.geogebra.org/calculator)，選擇 **CAS（運算區）**。先定義一次通式 $T(\theta,t_x,t_y)$。輸入時用 `x` 代表 $t_x$，`y` 代表 $t_y$。
+
+```text
+T(θ,x,y) := {{cos(θ),-sin(θ),x},{sin(θ),cos(θ),y},{0,0,1}}
+```
+
+而家用通式生成相機矩陣 $\,{}^AT_B$，命名為 `T_{AB}`。三個輸入依次係角度、位置嘅 $x$ 分量同 $y$ 分量。角度記得加 `°`。
+
+```text
+T_{AB} := T(90°,2,1)
+```
+
+保留 `T_{AB}` 喺同一個 CAS 工作區，第 3 節會再用佢。
+
+:::
+
 ::: info 3D 都係同一種排法
 
 3D 用 $3\times3$ 旋轉矩陣同 $3\times1$ 位置欄。頭三欄讀三條軸，第四欄讀原點，最底一行係 $[0\quad0\quad0\quad1]$。
@@ -135,13 +164,23 @@ $$
 =\begin{bmatrix}-\frac{\sqrt{2}}{2}&-\frac{\sqrt{2}}{2}&2\\\frac{\sqrt{2}}{2}&-\frac{\sqrt{2}}{2}&2\\0&0&1\end{bmatrix}.
 $$
 
-用 GeoGebra 核對乘積。
+::: tip 用 GeoGebra 計算
+
+喺同一個 CAS 工作區保留第 2 節嘅 `T_{AB}`。用同一個函數生成標記姿態 $\,{}^BT_C$，命名為 `T_{BC}`。角度係 $45^\circ$，原點喺 $B$ 座標係 $(1,0)$。
 
 ```text
-m = {{0,-1,2},{1,0,1},{0,0,1}}
-n = {{sqrt(2)/2,-sqrt(2)/2,1},{sqrt(2)/2,sqrt(2)/2,0},{0,0,1}}
-m * n
+T_{BC} := T(45°,1,0)
 ```
+
+跟住用呢兩個已命名矩陣求 $\,{}^AT_C$。輸入
+
+```text
+T_{AC} := T_{AB} * T_{BC}
+```
+
+最右欄應該係 $(2,2,1)^T$。保留 `T_{AC}`，第 4 節會再用。
+
+:::
 
 ### 由矩陣讀返積木喺底座嘅位置同姿態
 
@@ -167,7 +206,7 @@ $$
 
 <iframe :src="withBase('/interactive/m6-frame-diagram/index.html?lang=zh&amp;frames=inverse&amp;diagram=only')" title="座標圖：用底座座標睇 A、C 同 G" style="display:block;width:100%;height:315px;border:0"></iframe>
 
-第 3 節已經求到 $\,{}^AT_C$。夾爪姿態 $\,{}^AT_G$ 係由夾爪座標轉去底座座標。喺 GeoGebra 輸入 <code>Invert(g)</code> 求 $\,{}^GT_A$，再用 <code>Invert(g) * (m * n)</code> 求積木喺夾爪座標嘅姿態。
+第 3 節已經求到 $\,{}^AT_C$。夾爪姿態 $\,{}^AT_G$ 將夾爪座標轉成底座座標。由底座轉去夾爪，就將佢反轉成 $\,{}^GT_A$，再用 $\,{}^GT_A$ 同之前求到嘅 $\,{}^AT_C$ 求積木喺 $G$ 嘅姿態。
 
 $$
 {}^AT_G=\begin{bmatrix}1&0&3\\0&1&2\\0&0&1\end{bmatrix},
@@ -182,10 +221,18 @@ C\xrightarrow{{}^AT_C}A\xrightarrow{{}^GT_A}G,\qquad
 {}^GT_C={}^GT_A\,{}^AT_C.
 $$
 
+::: tip 用 GeoGebra 計算
+
+保留第 3 節嘅 `T_{AC}`。用同一個函數生成夾爪姿態 $\,{}^AT_G$，命名為 `T_{AG}`，再反轉求 $\,{}^GT_A$。最後乘返 `T_{AC}`，得到 $\,{}^GT_C$。
+
 ```text
-g = {{1,0,3},{0,1,2},{0,0,1}}
-Invert(g) * (m * n)
+T_{AG} := T(0°,3,2)
+T_{GA} := Invert(T_{AG})
+T_{GC} := T_{GA} * T_{AC}
 ```
+
+:::
+
 
 $$
 {}^GT_C=\begin{bmatrix}1&0&-3\\0&1&-2\\0&0&1\end{bmatrix}
@@ -261,7 +308,7 @@ $$
 
 ## 練習
 
-用 GeoGebra 計算。每個工位都用第一架小車嘅車身做 $A$，第二架小車上嘅相機做 $B$，放喺工作面嘅積木上嘅 AprilTag 做 $C$。$G$ 係另一架小車上嘅夾爪。每問先寫矩陣，再讀出原點同兩條軸嘅方向，或者寫出有正負號嘅旋轉角。
+用 GeoGebra 嘅 **CAS（運算區）** 計算。每題開一個新工作區，照上面定義一次 `T(θ,x,y)`。由已知姿態讀出角度同原點，再生成有名稱嘅矩陣，例如第 1 題輸入 `T_{AB} := T(90°,1,2)`。輸入 `T_{AC} := T_{AB} * T_{BC}` 計算。要反轉變換就用 `Invert`，例如 `T_{CB} := Invert(T_{BC})`。每個工位都用第一架小車嘅車身做 $A$，第二架小車上嘅相機做 $B$，放喺工作面嘅積木上嘅 AprilTag 做 $C$。$G$ 係另一架小車上嘅夾爪。每問先寫矩陣，再讀出原點同兩條軸嘅方向，或者寫出有正負號嘅旋轉角。
 
 ### 1. 分類工位嘅協作機械人
 

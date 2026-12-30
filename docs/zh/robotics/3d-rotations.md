@@ -218,55 +218,72 @@ $$
 
 兩種計法結果相同。
 
-就算機械人連續轉咗 100 次，每次更新同一個 $3\times3$ 矩陣，就可以用呢個矩陣記住最後姿態，毋須保留 100 步嘅次序。要將變換後嘅向量轉返去，用之前學過嘅<strong>反矩陣（inverse matrix）</strong>就得：如果 $\mathbf w=R\mathbf v$，咁 $\mathbf v=R^{-1}\mathbf w$。
+用同一個旋轉矩陣嘅反矩陣，搵返原本嘅向量。呢度 $\mathbf w=R\mathbf v=\begin{bmatrix}-3\\1\\2\end{bmatrix}$。旋轉矩陣嘅 $R^{-1}=R^{T}$，所以先轉置矩陣，再相乘。
+
+$$
+R^{-1}=
+\begin{bmatrix}
+0&0&1\\
+0&1&0\\
+-1&0&0
+\end{bmatrix},
+\qquad
+\mathbf v=R^{-1}\mathbf w
+=\begin{bmatrix}
+0&0&1\\
+0&1&0\\
+-1&0&0
+\end{bmatrix}
+\begin{bmatrix}-3\\1\\2\end{bmatrix}
+=\begin{bmatrix}2\\1\\3\end{bmatrix}.
+$$
+
+<strong>就算機械人連續轉咗 100 次，每次更新同一個 $3\times3$ 矩陣，就可以用呢個矩陣記住最後姿態，毋須保留 100 步嘅次序。要將變換後嘅向量轉返去，用之前學過嘅<strong>反矩陣（inverse matrix）</strong>就得：如果 $\mathbf w=R\mathbf v$，咁 $\mathbf v=R^{-1}\mathbf w$。</strong>
 
 :::
 
 ## 4. 用 GeoGebra 乘旋轉矩陣
 
-開啟 [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) 嘅繪圖計數機，逐行輸入下面嘅定義。rx、ry、rz 依次係滾轉、俯仰同偏航嘅度數。矩陣入面嘅度數符號會話畀 GeoGebra 知用度數計。
+::: tip 用 GeoGebra 計算
 
-~~~text
-rx = 90
-ry = 0
-rz = 90
-X = {{1, 0, 0}, {0, cos(rx°), -sin(rx°)}, {0, sin(rx°), cos(rx°)}}
-Y = {{cos(ry°), 0, sin(ry°)}, {0, 1, 0}, {-sin(ry°), 0, cos(ry°)}}
-Z = {{cos(rz°), -sin(rz°), 0}, {sin(rz°), cos(rz°), 0}, {0, 0, 1}}
-R = Z * Y * X
-~~~
+開啟 [GeoGebra Calculator Suite](https://www.geogebra.org/calculator)，選擇 **CAS（運算區）**。每個定義輸入一行，再按 **Enter**。符號跟藍色參考框一致。
 
-起始數值係偏航 $90^\circ$、俯仰 $0^\circ$、滾轉 $90^\circ$。要試另一個姿態，直接編輯 rx、ry、rz，三個矩陣同乘積就會一齊更新。
+```text
+R_x(θ) := {{1, 0, 0}, {0, cos(θ), -sin(θ)}, {0, sin(θ), cos(θ)}}
+R_y(θ) := {{cos(θ), 0, sin(θ)}, {0, 1, 0}, {-sin(θ), 0, cos(θ)}}
+R_z(θ) := {{cos(θ), -sin(θ), 0}, {sin(θ), cos(θ), 0}, {0, 0, 1}}
+```
 
-<strong>例題 1｜讀起始姿態。</strong> 逐欄讀 $R$：向前指 $+y$，向左指 $+z$，向上指 $+x$。
+單軸旋轉就直接喺嗰條軸嘅函數輸入角度。例如繞 x 軸轉 20°，輸入
+
+```text
+R_x(20°)
+```
+
+ZYX 乘積係 $R=R_z(ψ)R_y(θ)R_x(φ)$。將偏航 $ψ$、俯仰 $θ$ 同滾轉 $φ$ 分別輸入對應嘅函數。每個角度後面都要加度數符號 `°`。
+
+用偏航 $90^\circ$、俯仰 $0^\circ$、滾轉 $90^\circ$，輸入
+
+```text
+R_z(90°) * R_y(0°) * R_x(90°)
+```
+
+結果係
 
 $$
-R=\begin{bmatrix}0&0&1\\1&0&0\\0&1&0\end{bmatrix}
+R=\begin{bmatrix}0&0&1\\1&0&0\\0&1&0\end{bmatrix}.
 $$
 
-<strong>例題 2｜旋轉次序有冇分別？</strong> 由機械人本體軸同參考軸對齊開始。先繞本體 $x$ 軸轉 $+90^\circ$，再繞新嘅本體 $z$ 軸轉 $+90^\circ$。乘積係 $R_xR_z$。睇第二欄，向左箭最後指向參考軸嘅 $-x$。
+讀三欄。向前指 $+y$，向左指 $+z$，向上指 $+x$。
 
-掉轉兩步本體軸旋轉，乘積就係 $R_zR_x$，向左箭最後指向參考軸嘅 $+z$。用 GeoGebra 比較兩個乘積嘅第二欄。
+<strong>核對旋轉次序有冇分別。</strong> 比較以下兩個乘積。兩次旋轉都係 $90^\circ$。
 
-保持 rx 同 rz 嘅起始值 90。輸入下面兩個乘積，比較第二欄。
+```text
+R_x(90°) * R_z(90°)
+R_z(90°) * R_x(90°)
+```
 
-~~~text
-X * Z
-Z * X
-~~~
-
-::: details 教師選讀｜GeoGebra Classic 5 自訂工具
-
-喺輸入列逐行輸入：
-
-~~~text
-a = 30°
-mx = {{1, 0, 0}, {0, cos(a), -sin(a)}, {0, sin(a), cos(a)}}
-my = {{cos(a), 0, sin(a)}, {0, 1, 0}, {-sin(a), 0, cos(a)}}
-mz = {{cos(a), -sin(a), 0}, {sin(a), cos(a), 0}, {0, 0, 1}}
-~~~
-
-喺 <strong>GeoGebra Classic 5 桌面版</strong>嘅主選單揀 <strong>Tools → Create New Tool</strong>，再揀 *mx* 做輸出、*a* 做輸入，將指令名設為 *RotX*。用 *my* 同 *mz* 重複設定 *RotY* 同 *RotZ*，再將檔案儲存畀學生。開咗呢個檔，就可以輸入 *RotX(90°)*、*RotY(90°)* 或 *RotZ(90°)*。
+比較第二欄，睇向左箭喺兩個結果各自指向邊度。
 
 :::
 
@@ -321,29 +338,54 @@ $$
 
 ## 章末練習
 
-每題由機械人本體軸同參考軸對齊開始。每一步都繞當刻嘅本體軸轉，再用參考座標按「向前、向左、向上」嘅次序寫出最後方向。
+### A. 由角度計矩陣
 
-1. 繞 $x$ 軸轉 $+90^\circ$。寫出三支箭最後嘅方向同旋轉矩陣。
-2. 繞 $y$ 軸轉 $180^\circ$。寫出三支箭最後嘅方向同旋轉矩陣。
-3. 繞 $z$ 軸轉 $-90^\circ$。寫出三支箭最後嘅方向同旋轉矩陣。
-4. 圖同矩陣 $R=\begin{bmatrix}0&0&1\\0&1&0\\-1&0&0\end{bmatrix}$ 都顯示三條本體軸最後指向 $-z,+y,+x$。判斷旋轉軸同帶正負號嘅角度。
+用 **CAS（運算區）** 同上面嘅定義，將角度代入指定軸嘅旋轉矩陣。每次都要加度數符號 §°§。
 
-   ![練習姿態。實線標出機械人嘅向前、向左同向上，虛線標出參考軸。](../../en/robotics/assets/m5/read-the-pose.svg)
+1. 繞 $x$ 軸轉 $+90^\circ$。
+2. 繞 $y$ 軸轉 $180^\circ$。
+3. 繞 $z$ 軸轉 $270^\circ$。
+4. 繞 $x$ 軸轉 $30^\circ$。
+5. 繞 $y$ 軸轉 $45^\circ$。
+6. 繞 $z$ 軸轉 $60^\circ$。
+7. 繞 $x$ 軸轉 $120^\circ$。
+8. 繞 $y$ 軸轉 $135^\circ$。
+9. 繞 $z$ 軸轉 $150^\circ$。
 
-5. 三支箭最後指向 $-x,-y,+z$，而 $R=\begin{bmatrix}-1&0&0\\0&-1&0\\0&0&1\end{bmatrix}$。判斷旋轉軸同角度。
-6. 三支箭最後指向 $+x,-z,+y$，而 $R=\begin{bmatrix}1&0&0\\0&0&1\\0&-1&0\end{bmatrix}$。判斷旋轉軸同帶正負號嘅角度。
-7. 用 GeoGebra 計偏航 $90^\circ$、俯仰 $90^\circ$、滾轉 $0^\circ$ 嘅 ZYX 矩陣。讀出向前同向上嘅方向。
-8. 用 GeoGebra 計偏航 $180^\circ$、俯仰 $0^\circ$、滾轉 $-90^\circ$ 嘅 ZYX 矩陣。讀出三條本體軸嘅方向。
+### B. 睇矩陣估角度
+
+唔用 GeoGebra，判斷旋轉軸同角度。以正軸為準，角度用 $90^\circ$、$180^\circ$ 或 $270^\circ$。
+
+1. $R=\begin{bmatrix}0&0&1\\0&1&0\\-1&0&0\end{bmatrix}$
+2. $R=\begin{bmatrix}-1&0&0\\0&-1&0\\0&0&1\end{bmatrix}$
+3. $R=\begin{bmatrix}1&0&0\\0&0&1\\0&-1&0\end{bmatrix}$
+
+### C. 用 GeoGebra 合併旋轉
+
+用 **CAS（運算區）**，每個角度都加度數符號。計 ZYX 乘積，再由各欄讀出指定方向。
+
+1. 偏航 $90^\circ$、俯仰 $90^\circ$、滾轉 $0^\circ$。寫出向前同向上嘅方向。
+2. 偏航 $180^\circ$、俯仰 $0^\circ$、滾轉 $270^\circ$。寫出三條軸嘅方向。
 
 ::: details 參考答案
 
-1. $+x,+z,-y$，$R=\begin{bmatrix}1&0&0\\0&0&-1\\0&1&0\end{bmatrix}$。
-2. $-x,+y,-z$，$R=\begin{bmatrix}-1&0&0\\0&1&0\\0&0&-1\end{bmatrix}$。
-3. $-y,+x,+z$，$R=\begin{bmatrix}0&1&0\\-1&0&0\\0&0&1\end{bmatrix}$。
-4. 繞 $y$ 軸轉 $+90^\circ$。三條本體軸依次指向 $-z,+y,+x$。
-5. 繞 $z$ 軸轉 $180^\circ$。
-6. 繞 $x$ 軸轉 $-90^\circ$。
-7. $\begin{bmatrix}0&-1&0\\0&0&1\\-1&0&0\end{bmatrix}$。向前指 $-z$，向上指 $+y$。
-8. $\begin{bmatrix}-1&0&0\\0&0&-1\\0&-1&0\end{bmatrix}$。三支箭依次指向 $-x,-z,-y$。
+**A.**
+
+1. $\begin{bmatrix}1&0&0\\0&0&-1\\0&1&0\end{bmatrix}$
+2. $\begin{bmatrix}-1&0&0\\0&1&0\\0&0&-1\end{bmatrix}$
+3. $\begin{bmatrix}0&1&0\\-1&0&0\\0&0&1\end{bmatrix}$
+4. $\begin{bmatrix}1&0&0\\0&\frac{\sqrt3}{2}&-\frac12\\0&\frac12&\frac{\sqrt3}{2}\end{bmatrix}$
+5. $\begin{bmatrix}\frac{\sqrt2}{2}&0&\frac{\sqrt2}{2}\\0&1&0\\-\frac{\sqrt2}{2}&0&\frac{\sqrt2}{2}\end{bmatrix}$
+6. $\begin{bmatrix}\frac12&-\frac{\sqrt3}{2}&0\\\frac{\sqrt3}{2}&\frac12&0\\0&0&1\end{bmatrix}$
+7. $\begin{bmatrix}1&0&0\\0&-\frac12&-\frac{\sqrt3}{2}\\0&\frac{\sqrt3}{2}&-\frac12\end{bmatrix}$
+8. $\begin{bmatrix}-\frac{\sqrt2}{2}&0&\frac{\sqrt2}{2}\\0&1&0\\-\frac{\sqrt2}{2}&0&-\frac{\sqrt2}{2}\end{bmatrix}$
+9. $\begin{bmatrix}-\frac{\sqrt3}{2}&-\frac12&0\\\frac12&-\frac{\sqrt3}{2}&0\\0&0&1\end{bmatrix}$
+
+**B.** 1. 繞 $y$ 軸 $90^\circ$。2. 繞 $z$ 軸 $180^\circ$。3. 繞 $x$ 軸 $270^\circ$。
+
+**C.**
+
+1. $R=\begin{bmatrix}0&-1&0\\0&0&1\\-1&0&0\end{bmatrix}$。向前指 $-z$，向上指 $+y$。
+2. $R=\begin{bmatrix}-1&0&0\\0&0&-1\\0&-1&0\end{bmatrix}$。三支箭依次指向 $-x,-z,-y$。
 
 :::

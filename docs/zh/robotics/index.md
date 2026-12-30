@@ -21,3 +21,7 @@
 - [M1-M3 · Lv1｜向量、聯立方程與矩陣](./review-m1-m3.md)
 - [M4-M5 · Lv1.5｜由矩陣欄讀旋轉](./review-m4-m5.md)
 - [M6-M7 · Lv2｜2D 同 3D 齊次變換複習](./review-m6-m7.md)
+
+## 機械臂
+
+8. [機械臂運動學｜平面 FK／IK](./planar-arm-kinematics.md)

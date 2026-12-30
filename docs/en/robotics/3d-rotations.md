@@ -218,55 +218,72 @@ $$
 
 Both methods give the same result.
 
-Even after 100 successive turns, the robot can represent its final orientation with one $3\times3$ matrix. Update the matrix at each turn to keep the current orientation without storing the 100-step sequence. To undo the transformation on a vector, use the <strong>inverse matrix (反矩陣)</strong>: if $\mathbf w=R\mathbf v$, then $\mathbf v=R^{-1}\mathbf w$.
+Use the inverse of the same rotation matrix to recover the original vector. Here $\mathbf w=R\mathbf v=\begin{bmatrix}-3\\1\\2\end{bmatrix}$. For a rotation matrix, $R^{-1}=R^{T}$, so transpose the matrix and multiply.
+
+$$
+R^{-1}=
+\begin{bmatrix}
+0&0&1\\
+0&1&0\\
+-1&0&0
+\end{bmatrix},
+\qquad
+\mathbf v=R^{-1}\mathbf w
+=\begin{bmatrix}
+0&0&1\\
+0&1&0\\
+-1&0&0
+\end{bmatrix}
+\begin{bmatrix}-3\\1\\2\end{bmatrix}
+=\begin{bmatrix}2\\1\\3\end{bmatrix}.
+$$
+
+<strong>Even after 100 successive turns, the robot can represent its final orientation with one $3\times3$ matrix. Update the matrix at each turn to keep the current orientation without storing the 100-step sequence. To undo the transformation on a vector, use the <strong>inverse matrix (反矩陣)</strong>: if $\mathbf w=R\mathbf v$, then $\mathbf v=R^{-1}\mathbf w$.</strong>
 
 :::
 
 ## 4. Multiply the matrices in GeoGebra
 
-Open Graphing Calculator in [GeoGebra Calculator Suite](https://www.geogebra.org/calculator). Enter these lines one at a time. Here rx, ry and rz store roll, pitch and yaw as numbers in degrees. The degree symbols in the matrix definitions tell GeoGebra how to interpret them.
+::: tip Calculate in GeoGebra
 
-~~~text
-rx = 90
-ry = 0
-rz = 90
-X = {{1, 0, 0}, {0, cos(rx°), -sin(rx°)}, {0, sin(rx°), cos(rx°)}}
-Y = {{cos(ry°), 0, sin(ry°)}, {0, 1, 0}, {-sin(ry°), 0, cos(ry°)}}
-Z = {{cos(rz°), -sin(rz°), 0}, {sin(rz°), cos(rz°), 0}, {0, 0, 1}}
-R = Z * Y * X
-~~~
+Open [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) and select **CAS**. Enter each definition on a separate row and press **Enter**. The names match the blue reference box.
 
-The starting values give a yaw of $90^\circ$, a pitch of $0^\circ$ and a roll of $90^\circ$. To try another orientation, edit the values of rx, ry and rz. The matrices and their product update together.
+```text
+R_x(θ) := {{1, 0, 0}, {0, cos(θ), -sin(θ)}, {0, sin(θ), cos(θ)}}
+R_y(θ) := {{cos(θ), 0, sin(θ)}, {0, 1, 0}, {-sin(θ), 0, cos(θ)}}
+R_z(θ) := {{cos(θ), -sin(θ), 0}, {sin(θ), cos(θ), 0}, {0, 0, 1}}
+```
 
-<strong>Example 1. Read the starting orientation.</strong> Read the three columns of $R$: forward is $+y$, left is $+z$, and up is $+x$.
+Enter the angle directly in the function for the chosen axis. For example, for 20° about x enter
+
+```text
+R_x(20°)
+```
+
+The ZYX product is $R=R_z(ψ)R_y(θ)R_x(φ)$. Enter yaw $ψ$, pitch $θ$ and roll $φ$ directly in their respective functions. Include the degree symbol `°` after every angle.
+
+For yaw $90^\circ$, pitch $0^\circ$ and roll $90^\circ$, enter
+
+```text
+R_z(90°) * R_y(0°) * R_x(90°)
+```
+
+The result is
 
 $$
-R=\begin{bmatrix}0&0&1\\1&0&0\\0&1&0\end{bmatrix}
+R=\begin{bmatrix}0&0&1\\1&0&0\\0&1&0\end{bmatrix}.
 $$
 
-<strong>Example 2. Does order matter?</strong> Start with the robot aligned to the reference axes. Turn $+90^\circ$ about its body $x$ axis, then $+90^\circ$ about its new body $z$ axis. The product is $R_xR_z$. The second column shows that the left arrow ends at reference $-x$.
+Read the three columns. Forward is $+y$, left is $+z$, and up is $+x$.
 
-Reverse the two body-axis turns. The product is now $R_zR_x$, and the left arrow ends at reference $+z$. Compare the second columns in GeoGebra.
+<strong>Check whether order matters.</strong> Compare these two products. Both turns are $90^\circ$.
 
-Keep the starting values of rx and rz at 90. Enter both products and compare their second columns.
+```text
+R_x(90°) * R_z(90°)
+R_z(90°) * R_x(90°)
+```
 
-~~~text
-X * Z
-Z * X
-~~~
-
-::: details Optional for teachers | Custom tools in GeoGebra Classic 5
-
-Enter these lines one at a time.
-
-~~~text
-a = 30°
-mx = {{1, 0, 0}, {0, cos(a), -sin(a)}, {0, sin(a), cos(a)}}
-my = {{cos(a), 0, sin(a)}, {0, 1, 0}, {-sin(a), 0, cos(a)}}
-mz = {{cos(a), -sin(a), 0}, {sin(a), cos(a), 0}, {0, 0, 1}}
-~~~
-
-In the <strong>GeoGebra Classic 5 desktop app</strong>, choose <strong>Tools → Create New Tool</strong> from the main menu, then select *mx* as output and *a* as input, then set the command name to *RotX*. Repeat with *my* for *RotY* and *mz* for *RotZ*. Save the construction for students. They can then enter *RotX(90°)*, *RotY(90°)* or *RotZ(90°)* in that construction.
+Compare the second columns to see where the left arrow points in each result.
 
 :::
 
@@ -321,28 +338,54 @@ The animation pauses briefly at $120^\circ$ each cycle. Use <strong>Show 120°</
 
 ## Exercises
 
-Start aligned for each question. Turn about the robot’s current body axes. Read the final directions in the reference frame, in forward, left, up order.
+### A. Calculate the matrix from the angle
 
-1. Turn $+90^\circ$ about $x$. Give the three final axis directions and write the rotation matrix.
-2. Turn $180^\circ$ about $y$. Give the three final axis directions and write the rotation matrix.
-3. Turn $-90^\circ$ about $z$. Give the three final axis directions and write the rotation matrix.
-4. The diagram and $R=\begin{bmatrix}0&0&1\\0&1&0\\-1&0&0\end{bmatrix}$ show the final body axes $-z,+y,+x$. Identify the rotation axis and signed angle.
+Use **CAS** and the definitions above. Enter the angle directly in the rotation function for the stated axis. Include the degree symbol `°` each time.
 
-   ![Pose to identify. The solid arrows label the robot’s forward, left and up directions against the dashed reference axes.](./assets/m5/read-the-pose.svg)
-5. The final body axes point along $-x,-y,+z$, and $R=\begin{bmatrix}-1&0&0\\0&-1&0\\0&0&1\end{bmatrix}$. Identify the rotation axis and angle.
-6. The final body axes point along $+x,-z,+y$, and $R=\begin{bmatrix}1&0&0\\0&0&1\\0&-1&0\end{bmatrix}$. Identify the rotation axis and signed angle.
-7. In GeoGebra, calculate the ZYX matrix for yaw $90^\circ$, pitch $90^\circ$, roll $0^\circ$. Read the forward and up directions.
-8. In GeoGebra, calculate the ZYX matrix for yaw $180^\circ$, pitch $0^\circ$, roll $-90^\circ$. Read all three axis directions.
+1. Rotate $+90^\circ$ about $x$.
+2. Rotate $180^\circ$ about $y$.
+3. Rotate $270^\circ$ about $z$.
+4. Rotate $30^\circ$ about $x$.
+5. Rotate $45^\circ$ about $y$.
+6. Rotate $60^\circ$ about $z$.
+7. Rotate $120^\circ$ about $x$.
+8. Rotate $135^\circ$ about $y$.
+9. Rotate $150^\circ$ about $z$.
+
+### B. Read the angle from the matrix
+
+Without using GeoGebra, identify the axis and angle. Use $90^\circ$, $180^\circ$ or $270^\circ$ for a positive turn about the named axis.
+
+1. $R=\begin{bmatrix}0&0&1\\0&1&0\\-1&0&0\end{bmatrix}$
+2. $R=\begin{bmatrix}-1&0&0\\0&-1&0\\0&0&1\end{bmatrix}$
+3. $R=\begin{bmatrix}1&0&0\\0&0&1\\0&-1&0\end{bmatrix}$
+
+### C. Combine rotations in GeoGebra
+
+Use **CAS** and include the degree symbol on every angle. Calculate the ZYX product and read the requested directions from its columns.
+
+1. Yaw $90^\circ$, pitch $90^\circ$, roll $0^\circ$. Give the forward and up directions.
+2. Yaw $180^\circ$, pitch $0^\circ$, roll $270^\circ$. Give all three axis directions.
 
 ::: details Answers
 
-1. $+x,+z,-y$, $R=\begin{bmatrix}1&0&0\\0&0&-1\\0&1&0\end{bmatrix}$.
-2. $-x,+y,-z$, $R=\begin{bmatrix}-1&0&0\\0&1&0\\0&0&-1\end{bmatrix}$.
-3. $-y,+x,+z$, $R=\begin{bmatrix}0&1&0\\-1&0&0\\0&0&1\end{bmatrix}$.
-4. About $y$, $+90^\circ$. The body axes point along $-z,+y,+x$.
-5. About $z$, $180^\circ$.
-6. About $x$, $-90^\circ$.
-7. $\begin{bmatrix}0&-1&0\\0&0&1\\-1&0&0\end{bmatrix}$. Forward is $-z$ and up is $+y$.
-8. $\begin{bmatrix}-1&0&0\\0&0&-1\\0&-1&0\end{bmatrix}$. The axes point along $-x,-z,-y$.
+**A.**
+
+1. $\begin{bmatrix}1&0&0\\0&0&-1\\0&1&0\end{bmatrix}$
+2. $\begin{bmatrix}-1&0&0\\0&1&0\\0&0&-1\end{bmatrix}$
+3. $\begin{bmatrix}0&1&0\\-1&0&0\\0&0&1\end{bmatrix}$
+4. $\begin{bmatrix}1&0&0\\0&\frac{\sqrt3}{2}&-\frac12\\0&\frac12&\frac{\sqrt3}{2}\end{bmatrix}$
+5. $\begin{bmatrix}\frac{\sqrt2}{2}&0&\frac{\sqrt2}{2}\\0&1&0\\-\frac{\sqrt2}{2}&0&\frac{\sqrt2}{2}\end{bmatrix}$
+6. $\begin{bmatrix}\frac12&-\frac{\sqrt3}{2}&0\\\frac{\sqrt3}{2}&\frac12&0\\0&0&1\end{bmatrix}$
+7. $\begin{bmatrix}1&0&0\\0&-\frac12&-\frac{\sqrt3}{2}\\0&\frac{\sqrt3}{2}&-\frac12\end{bmatrix}$
+8. $\begin{bmatrix}-\frac{\sqrt2}{2}&0&\frac{\sqrt2}{2}\\0&1&0\\-\frac{\sqrt2}{2}&0&-\frac{\sqrt2}{2}\end{bmatrix}$
+9. $\begin{bmatrix}-\frac{\sqrt3}{2}&-\frac12&0\\\frac12&-\frac{\sqrt3}{2}&0\\0&0&1\end{bmatrix}$
+
+**B.** 1. About $y$, $90^\circ$. 2. About $z$, $180^\circ$. 3. About $x$, $270^\circ$.
+
+**C.**
+
+1. $R=\begin{bmatrix}0&-1&0\\0&0&1\\-1&0&0\end{bmatrix}$. Forward is $-z$ and up is $+y$.
+2. $R=\begin{bmatrix}-1&0&0\\0&0&-1\\0&-1&0\end{bmatrix}$. The axes point along $-x,-z,-y$.
 
 :::

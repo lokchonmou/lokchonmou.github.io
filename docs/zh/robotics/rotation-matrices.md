@@ -125,21 +125,61 @@ $$
 
 :::
 
+::: tip 用 GeoGebra 計算
+
+開啟 [GeoGebra Calculator Suite](https://www.geogebra.org/calculator)，選擇 **CAS（運算區）**。每行輸入一個指令，再按 **Enter**。
+
+1. 用藍色框嘅通式定義旋轉矩陣。`:=` 保留角度符號。每組內層大括號代表矩陣嘅一行。
+
+```text
+R(θ) := {{cos(θ), -sin(θ)}, {sin(θ), cos(θ)}}
+```
+
+2. 直接喺函數括號輸入角度。用度數就記得加 `°`。例如 $90^\circ$，輸入
+
+```text
+R(90°)
+```
+
+你會得到 $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$。想計其他角度，可以繼續用 `R`，例如 `R(20°)`。冇加 `°` 嘅數字會當作弧度，所以 `R(pi/2)` 都會得到 90° 嘅矩陣。
+
+3. 要核對石頭嘅新座標，用 90° 嘅矩陣乘原本嘅欄向量。
+
+```text
+R(90°) * {{2}, {1}}
+```
+
+結果係 $\begin{bmatrix}-1\\2\end{bmatrix}$。試吓以下指令，睇固定網格上順時針旋轉嘅結果。
+
+```text
+R(-90°) * {{2}, {1}}
+```
+
+:::
+
 ## 章末練習
 
 以下各題都以固定嘅 $x$、$y$ 軸觀察向量，旋轉中心係原點。每題揀一個答案。
 
-由第 1 欄估角度。正 $x$ 方向轉過 $\theta$ 之後，分量係 $\cos\theta$ 同 $\sin\theta$。逆時針取正角，順時針取負角。
-
-| $\theta$ | $\cos\theta$ | $\sin\theta$ |
-| --- | ---: | ---: |
-| $30^\circ$ | $\frac{\sqrt3}{2}$ | $\frac12$ |
-| $45^\circ$ | $\frac{\sqrt2}{2}$ | $\frac{\sqrt2}{2}$ |
-| $60^\circ$ | $\frac12$ | $\frac{\sqrt3}{2}$ |
+睇兩欄，留意兩個基底向量轉咗去邊。先判斷旋轉方向，再估角度。逆時針取正角，順時針取負角。揀好答案之後，可以用 GeoGebra 核對。
 
 ### A. 睇矩陣，估旋轉（5 題）
 
-讀矩陣兩欄，睇正 $x$ 同正 $y$ 方向各自去咗邊。
+唔用計數機，逐欄睇單位向量轉咗去邊。記住 $\mathbf i$ 指向正 $x$，$\mathbf j$ 指向正 $y$。
+
+例如，照同一個方法讀挖泥車例題嘅旋轉矩陣 $R$。
+
+$$
+R=\begin{bmatrix}0&-1\\1&0\end{bmatrix},\qquad
+\underbrace{\begin{bmatrix}0\\1\end{bmatrix}}_{\text{第 1 欄 }(R\mathbf i)}
+\qquad
+\underbrace{\begin{bmatrix}-1\\0\end{bmatrix}}_{\text{第 2 欄 }(R\mathbf j)}
+$$
+
+- **第 1 欄**係 $x=0$、$y=1$。喺固定網格上，$\mathbf i$ 由正 $x$ 轉去正 $y$。
+- **第 2 欄**係 $x=-1$、$y=0$。喺固定網格上，$\mathbf j$ 由正 $y$ 轉去負 $x$。
+
+兩個方向都逆時針轉咗 $90^\circ$。下面啲題目都用同一個方法讀兩欄。
 
 1. $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$
    - A. 順時針轉 90°
@@ -171,39 +211,27 @@ $$
    - C. 逆時針轉 30°
    - D. 順時針轉 60°
 
-### B. 睇旋轉，揀矩陣（5 題）
+### B. 用 GeoGebra 計旋轉矩陣（5 題）
 
-先估兩支基底向量會指向邊，再揀矩陣。
+喺 GeoGebra Calculator Suite 開啟 **CAS（運算區）**。如果你已經喺上面嘅教程定義咗 `R(θ)`，就可以繼續用。未定義嘅話，先輸入一次
+
+```text
+R(θ) := {{cos(θ), -sin(θ)}, {sin(θ), cos(θ)}}
+```
+
+每題將帶正負號嘅角度代入 `R(θ)`。逆時針用正角，順時針用負角。例如輸入 20° 嘅方法係
+
+```text
+R(20°)
+```
+
+將 `20°` 換成每題嘅角度，寫低計出嚟嘅矩陣。
 
 1. 順時針轉 90°
-   - A. $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$
-   - B. $\begin{bmatrix}0&1\\-1&0\end{bmatrix}$
-   - C. $\begin{bmatrix}-1&0\\0&-1\end{bmatrix}$
-   - D. $\begin{bmatrix}1&0\\0&1\end{bmatrix}$
-
 2. 逆時針轉 30°
-   - A. $\begin{bmatrix}\frac{\sqrt3}{2}&\frac12\\-\frac12&\frac{\sqrt3}{2}\end{bmatrix}$
-   - B. $\begin{bmatrix}\frac12&-\frac{\sqrt3}{2}\\\frac{\sqrt3}{2}&\frac12\end{bmatrix}$
-   - C. $\begin{bmatrix}\frac12&\frac{\sqrt3}{2}\\-\frac{\sqrt3}{2}&\frac12\end{bmatrix}$
-   - D. $\begin{bmatrix}\frac{\sqrt3}{2}&-\frac12\\\frac12&\frac{\sqrt3}{2}\end{bmatrix}$
-
 3. 順時針轉 45°
-   - A. $\begin{bmatrix}\frac{\sqrt2}{2}&\frac{\sqrt2}{2}\\-\frac{\sqrt2}{2}&\frac{\sqrt2}{2}\end{bmatrix}$
-   - B. $\begin{bmatrix}\frac{\sqrt2}{2}&-\frac{\sqrt2}{2}\\\frac{\sqrt2}{2}&\frac{\sqrt2}{2}\end{bmatrix}$
-   - C. $\begin{bmatrix}\frac{\sqrt3}{2}&\frac12\\-\frac12&\frac{\sqrt3}{2}\end{bmatrix}$
-   - D. $\begin{bmatrix}\frac{\sqrt3}{2}&-\frac12\\\frac12&\frac{\sqrt3}{2}\end{bmatrix}$
-
 4. 逆時針轉 60°
-   - A. $\begin{bmatrix}\frac{\sqrt3}{2}&-\frac12\\\frac12&\frac{\sqrt3}{2}\end{bmatrix}$
-   - B. $\begin{bmatrix}\frac{\sqrt3}{2}&\frac12\\-\frac12&\frac{\sqrt3}{2}\end{bmatrix}$
-   - C. $\begin{bmatrix}\frac12&-\frac{\sqrt3}{2}\\\frac{\sqrt3}{2}&\frac12\end{bmatrix}$
-   - D. $\begin{bmatrix}\frac12&\frac{\sqrt3}{2}\\-\frac{\sqrt3}{2}&\frac12\end{bmatrix}$
-
 5. 轉 180°
-   - A. $\begin{bmatrix}1&0\\0&-1\end{bmatrix}$
-   - B. $\begin{bmatrix}-1&0\\0&-1\end{bmatrix}$
-   - C. $\begin{bmatrix}0&1\\-1&0\end{bmatrix}$
-   - D. $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$
 
 ::: details 選做｜縮放同剪切
 
@@ -225,7 +253,13 @@ $$
 
 **A.** 1. B　2. D　3. A　4. C　5. D
 
-**B.** 1. B　2. D　3. A　4. C　5. B
+**B.**
+
+1. $\begin{bmatrix}0&1\\-1&0\end{bmatrix}$
+2. $\begin{bmatrix}\frac{\sqrt3}{2}&-\frac12\\\frac12&\frac{\sqrt3}{2}\end{bmatrix}$
+3. $\begin{bmatrix}\frac{\sqrt2}{2}&\frac{\sqrt2}{2}\\-\frac{\sqrt2}{2}&\frac{\sqrt2}{2}\end{bmatrix}$
+4. $\begin{bmatrix}\frac12&-\frac{\sqrt3}{2}\\\frac{\sqrt3}{2}&\frac12\end{bmatrix}$
+5. $\begin{bmatrix}-1&0\\0&-1\end{bmatrix}$
 
 **選做**　1. A，$x$ 乘 2，$y$ 保持原樣。2. C，第 1 行計出 $x-y$，第 2 行保留 $y$。
 

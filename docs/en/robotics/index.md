@@ -21,3 +21,7 @@
 - [M1-M3 · Level 1 | Vectors, simultaneous equations and matrices](./review-m1-m3.md)
 - [M4-M5 · Level 1.5 | Read a rotation from its columns](./review-m4-m5.md)
 - [M6-M7 · Level 2 | Review 2D and 3D homogeneous transformations](./review-m6-m7.md)
+
+## Robot Manipulators
+
+8. [Robot Arm Kinematics | Planar FK and IK](./planar-arm-kinematics.md)

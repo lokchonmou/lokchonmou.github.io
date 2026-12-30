@@ -3,6 +3,7 @@ title: Simultaneous equations
 ---
 
 <script setup>
+import { withBase } from 'vitepress'
 import "../../zh/robotics/equation-tables.css"
 </script>
 
@@ -45,15 +46,54 @@ Each row of the <strong><u>coefficient matrix</u></strong> $A$ comes from one eq
 
 ## 3. Solve in GeoGebra and check
 
-Open Graphing Calculator in [GeoGebra Calculator Suite](https://www.geogebra.org/calculator). Enter these three lines one at a time, pressing Enter after each. Each inner pair of braces makes one row, so $b$ has two rows with one entry each. [GeoGebra matrix documentation](https://geogebra.github.io/docs/manual/en/Matrices/)
+Open [GeoGebra Calculator Suite](https://www.geogebra.org/calculator). Use **CAS** for this example. We will enter the coefficient matrix and the column of totals, then multiply by the inverse of the coefficient matrix.
+
+::: tip Calculate in GeoGebra
+
+1. Select **CAS** and click the input row. Enter the first line and press **Enter**. Repeat for the next two lines.
 
 ```text
-A = {{1, 1}, {2, 4}}
-b = {{8}, {22}}
-Invert(A) * b
+A := {{1, 1}, {2, 4}}
+b := {{8}, {22}}
+A^(-1) * b
 ```
 
-The result should be $\begin{bmatrix}5\\3\end{bmatrix}$. Read it in the original order as **5 chickens and 3 rabbits**. Check both conditions: $5+3=8$ and $2(5)+4(3)=22$.
+2. In `A`, the first row is `{1, 1}` for $x+y=8$. The second is `{2, 4}` for $2x+4y=22$. Each inner pair of braces is one row. `b` has two rows and one column.
+3. Read the result from top to bottom. It gives $x=5$ and $y=3$.
+4. To check the same calculation, enter `Invert(A) * b`. Both forms give the same result when $A$ has an inverse. Keep the order $A^{-1}b$.
+
+:::
+
+<div style="display: flex; justify-content: center; align-items: flex-start; gap: 4%;">
+  <figure style="width: 45%; margin: 0;">
+    <svg viewBox="250 275 325 500" role="img" aria-label="GeoGebra CAS with red outlines around A, b and the solution column" style="display: block; width: 100%; height: auto;">
+      <image :href="withBase('/robotics/geogebra-m2/inverse.jpg')" width="1566" height="1346" />
+      <g fill="none" stroke="#e21b2d" stroke-width="5">
+        <ellipse cx="400" cy="360" rx="130" ry="53" />
+        <ellipse cx="380" cy="510" rx="105" ry="61" />
+        <ellipse cx="395" cy="706" rx="58" ry="52" />
+      </g>
+    </svg>
+    <figcaption style="font-size: 0.85rem;">Red outlines, from top to bottom, show <strong>A</strong>, <strong>b</strong> and the solution column.</figcaption>
+  </figure>
+  <figure style="width: 45%; margin: 0;">
+    <svg viewBox="145 900 690 446" role="img" aria-label="GeoGebra symbols keyboard with the Matrix template key circled in red" style="display: block; width: 100%; height: auto;">
+      <image :href="withBase('/robotics/geogebra-m2/keyboard.jpg')" width="1566" height="1346" />
+      <circle cx="503" cy="1204" r="39" fill="none" stroke="#e21b2d" stroke-width="6" />
+    </svg>
+    <figcaption style="font-size: 0.85rem;">Open <strong>#&amp;¬</strong> on the keyboard. The red circle marks the <strong>Matrix</strong> template key.</figcaption>
+  </figure>
+</div>
+
+::: tip Enter a matrix with the keyboard
+
+Select the **Matrix** key shown above to insert a matrix template. Fill the entries row by row. For this example, $A$ has two rows and two columns. For $b$, use one column with two entries. You can also type the braces as shown in the code above.
+
+:::
+
+Check both original conditions with 5 chickens and 3 rabbits. We get $5+3=8$ and $2(5)+4(3)=22$.
+
+[GeoGebra matrix documentation](https://geogebra.github.io/docs/manual/en/Matrices/) · [Invert command](https://geogebra.github.io/docs/manual/en/commands/Invert/)
 
 ## 4. Two ticket types
 

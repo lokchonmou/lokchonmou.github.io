@@ -156,7 +156,80 @@ $\mathbf i,\mathbf j,\mathbf k$ 係沿 $x,y,z$ 正方向嘅<strong><u>標準基�
 
 計模（magnitude）時，將三個分量各自平方再相加，最後開平方根，得到 $\sqrt{3^2+2^2+4^2}=\sqrt{29}$。
 
-## 4. 點積（dot product）：向量有冇乘法？
+## 4. 開始使用 GeoGebra Calculator Suite
+
+本課程統一使用 [GeoGebra Calculator Suite](https://www.geogebra.org/calculator)。打開頂部嘅模式選單，選 **運算區（CAS）** 做以下計算。運算區可以保留符號算式。想喺座標網格睇箭嘴，就選 **繪圖計算**；想睇空間向量，就選 **3D**。
+
+<img :src="withBase('/robotics/geogebra-m1/cas-vector-zh.webp')" alt="GeoGebra 桌面計算機套件選取運算區，顯示分量為 2、1、3 嘅向量 u" style="display: block; width: 45%; height: auto; margin-inline: auto;">
+
+頂部選單顯示運算區。輸入列喺代數結果下面。圖中係輸入 `u := (2, 1, 3)` 後嘅結果。
+
+### 使用 GeoGebra 鍵盤
+
+按輸入列就會顯示螢幕鍵盤。打開 **#&¬**，可以搵到向量模板同叉積鍵。普通乘法鍵喺 **123**。
+
+<div style="display: flex; justify-content: center; align-items: flex-start; gap: 4%;">
+  <figure style="width: 45%; margin: 0;">
+    <svg viewBox="340 1060 1360 450" role="img" aria-label="符號鍵盤上用紅圈標示向量模板同叉積鍵" style="display: block; width: 100%; height: auto;">
+      <image :href="withBase('/robotics/geogebra-m1/keyboard-symbols.jpg')" width="2024" height="1510" />
+      <circle cx="592" cy="1368" r="37" fill="none" stroke="#e21b2d" stroke-width="7" />
+      <circle cx="1292" cy="1192" r="37" fill="none" stroke="#e21b2d" stroke-width="7" />
+    </svg>
+    <figcaption style="font-size: 0.85rem;">**#&¬** · 左邊紅圈係向量模板，右邊紅圈係叉積鍵。</figcaption>
+  </figure>
+  <figure style="width: 45%; margin: 0;">
+    <svg viewBox="340 1060 1360 450" role="img" aria-label="123 鍵盤上用紅圈標示乘法鍵" style="display: block; width: 100%; height: auto;">
+      <image :href="withBase('/robotics/geogebra-m1/keyboard-numbers.jpg')" width="2024" height="1510" />
+      <circle cx="1445" cy="1192" r="37" fill="none" stroke="#e21b2d" stroke-width="7" />
+    </svg>
+    <figcaption style="font-size: 0.85rem;">**123** · 紅圈係普通乘法鍵。</figcaption>
+  </figure>
+</div>
+
+要直接輸入直欄向量，選紅圈中嘅向量模板，再由上至下填分量。需要第三個分量時加一行。你亦可以用下面嘅座標寫法。喺運算區計向量點積，可以用普通乘法鍵 **×** 連接兩支向量。叉積可以用符號鍵盤嘅 **⊗**，或者輸入 `Cross` 指令。
+
+::: tip 喺 GeoGebra 輸入向量
+
+1. 選 **運算區**，再按輸入列。
+2. 逐行輸入，每行按 **Enter** 後先輸入下一行。
+
+```text
+u := (2, 1)
+v := (-1, 3)
+u + v
+u - v
+2 * u
+```
+
+結果依次係 $(1,4)$、$(3,-2)$ 同 $(4,2)$。每對數代表水平同垂直分量。喺運算區用 `:=` 為算式命名。三個分量可以輸入 `w := (2, 1, 3)`。
+
+想喺 **繪圖計算** 畫箭嘴，就輸入 `Vector((0, 0), (2, 1))`。兩個座標點分別係箭嘴起點同終點。喺 **3D** 可以輸入 `Vector((0, 0, 0), (2, 1, 3))`。喺繪圖模式，單獨輸入一對或三個座標數值可能會建立座標點。要畫箭嘴就用 `Vector`。
+
+喺運算區輸入 `sqrt(2^2 + 1^2)`，求 $u$ 嘅模。按 Enter 前先估答案。
+:::
+
+### 設定測驗模式
+
+呢一步用已安裝嘅 **Calculator Suite 桌面版**。先儲存手頭工作。網頁版無法鎖定裝置去提供安全測驗環境。
+
+1. 打開 **主選單**，選 **測驗模式**。
+2. 喺 **測驗開始** 畫面，如果老師批准使用呢個模式，就選 **GeoGebra 計算機套件**。其他選項對應特定考試規則。
+3. 按老師指示選 **開始**，並閱讀畫面提示。測驗模式會限制存取其他資源，亦可能會全螢幕顯示。
+4. 老師宣布測驗結束後，用程式嘅結束測驗或退出控制，並依提示確認。離開前檢查測驗狀態。
+
+<div style="display: flex; justify-content: center; align-items: flex-start; gap: 4%;">
+  <img :src="withBase('/robotics/geogebra-m1/exam-menu-zh.webp')" alt="GeoGebra 桌面版主選單顯示測驗模式" style="display: block; width: 45%; height: auto; ">
+  <img :src="withBase('/robotics/geogebra-m1/exam-setup-zh.webp')" alt="測驗開始畫面選取 GeoGebra 計算機套件，並有取消及開始按鈕" style="display: block; width: 45%; height: auto; ">
+</div>
+
+::: tip 練習設定測驗模式
+
+打開 **主選單 → 測驗模式**，搵到 **測驗開始** 畫面。選 **取消** 返回原本工作。老師要求時先開始練習測驗。選項可能隨平台同版本而異。如果搵唔到選單項目，檢查已安裝嘅版本同學校指示。
+
+[GeoGebra 測驗模式說明](https://help.geogebra.org/hc/en-us/articles/10469645779229-Exam-Mode) · [GeoGebra on Tests](https://www.geogebra.org/exam)
+:::
+
+## 5. 點積（dot product）：向量有冇乘法？
 
 前面學咗向量加法、減法，亦試過用數字乘向量。咁如果兩個都係向量，可以點乘？其中一種做法係<strong><u>點積</u></strong>。做完會得到一個純量（scalar）。
 
@@ -270,7 +343,7 @@ $$
 
 :::
 
-## 5. 叉積（cross product）：搵出垂直方向
+## 6. 叉積（cross product）：搵出垂直方向
 
 點積將兩個向量變成一個純量。**叉積** $\vec{a}\times\vec{b}$ 得到一個<strong><u>新向量</u></strong>。如果兩支箭張開成一個平面，叉積就垂直於呢個平面。
 
@@ -298,7 +371,38 @@ $$
 先用右手估藍箭嘴指向 $+z$ 定 $-z$，再按「交換 a、b」。邊樣會變：方向、長度，定兩樣都變？之後按「兩箭平行」，睇吓陰影同叉積有咩變化。
 :::
 
-## 6. 練習
+## 7. 用 GeoGebra 計點積同叉積
+
+計之前先估答案係純量定向量。以下用 **運算區**，逐行輸入。
+
+::: tip 用 GeoGebra 計算 | 點積
+
+```text
+u := (2, 1, 3)
+v := (0, 2, 1)
+Dot(u, v)
+```
+
+喺運算區亦可以用 123 鍵盤嘅 **×**，輸入 `u * v`。GeoGebra 會將呢兩支向量嘅乘積算成點積，結果係 $5$。用 $2(0)+1(2)+3(1)=5$ 手算核對。`Dot` 亦接受兩個分量嘅向量。
+
+:::
+
+::: tip 用 GeoGebra 計算 | 叉積
+
+喺 `u` 同 `v` 中間按 #&¬ 鍵盤嘅 **⊗**，或者輸入 `Cross(u, v)`。交換向量核對方向。
+
+```text
+Cross(u, v)
+Cross(v, u)
+```
+
+結果係 $(-5,-2,4)$ 同 $(5,2,-4)$，兩支向量方向相反。輸入兩個分量時，GeoGebra 嘅 `Cross` 會回傳叉積嘅 $z$ 分量。要得到完整三維向量，就輸入三個分量。
+
+如果工作頁已經用咗 `u` 同 `v` 呢兩個名，可以修改佢哋嘅值，或者先儲存再開新工作頁。亦可以直接輸入 `Dot((2, 1, 3), (0, 2, 1))` 或 `Cross((2, 1, 3), (0, 2, 1))`。
+
+:::
+
+## 8. 練習
 
 ### 概念選擇題
 
@@ -348,19 +452,48 @@ $$
 
 ### 用 GeoGebra 核對
 
-先寫低要用邊個運算，估一估答案係純量定向量。用 GeoGebra 核對數值，再解釋結果代表咩。可以直接展示 GeoGebra 嘅結果。
+每組有三題。先估結果，用 GeoGebra 核對，再解釋結果代表咩。用運算區同第 4、7 節嘅指令。做叉積時再交換次序。
 
-1. 已知 $A(-2,1)$、$B(1,5)$。找 $\overrightarrow{AB}$ 同佢嘅模，講吓兩個答案各自描述咩。
-2. 已知 $\vec{a}=\begin{bmatrix}2\\-1\end{bmatrix}$、$\vec{b}=\begin{bmatrix}-3\\4\end{bmatrix}$。找 $\vec{a}+\vec{b}$ 同 $\vec{a}-\vec{b}$，指出減法結果由邊支箭嘅頭指向邊支。
-3. 已知 $\vec{F}=\begin{bmatrix}5\\12\end{bmatrix}\,\mathrm N$、$\vec{d}=\begin{bmatrix}0\\2\end{bmatrix}\,\mathrm m$。求做功，指出邊個力分量有貢獻。
-4. 已知 $\vec{a}=\begin{bmatrix}2\\0\\1\end{bmatrix}$、$\vec{b}=\begin{bmatrix}0\\2\\0\end{bmatrix}$。求 $\vec{a}\times\vec{b}$，再交換次序核對。比較兩個結果嘅方向同長度。
+#### A. 位移同模
+
+1. $A(-2,1)$、$B(1,5)$。求 $\overrightarrow{AB}$ 同佢嘅模。
+2. $A(3,-2)$、$B(-1,1)$。求 $\overrightarrow{AB}$ 同佢嘅模。
+3. $A(1,2,3)$、$B(3,1,5)$。求 $\overrightarrow{AB}$ 同佢嘅模。
+
+#### B. 加法、減法同純量乘法
+
+每題求 $\vec a+\vec b$、$\vec a-\vec b$ 同 $2\vec a$。
+
+4. $\vec a=\begin{bmatrix}2\\-1\end{bmatrix}$、$\vec b=\begin{bmatrix}-3\\4\end{bmatrix}$。
+5. $\vec a=\begin{bmatrix}-1\\3\end{bmatrix}$、$\vec b=\begin{bmatrix}4\\2\end{bmatrix}$。
+6. $\vec a=\begin{bmatrix}1\\-2\\3\end{bmatrix}$、$\vec b=\begin{bmatrix}2\\1\\-1\end{bmatrix}$。
+
+#### C. 點積
+
+7. $\vec F=\begin{bmatrix}5\\12\end{bmatrix}\,\mathrm N$、$\vec d=\begin{bmatrix}0\\2\end{bmatrix}\,\mathrm m$。求做功，指出邊個力分量有貢獻。
+8. $\vec a=\begin{bmatrix}3\\-2\end{bmatrix}$、$\vec b=\begin{bmatrix}4\\6\end{bmatrix}$。求 $\vec a\cdot\vec b$，結果反映夾角係幾多？
+9. $\vec a=\begin{bmatrix}1\\2\\-3\end{bmatrix}$、$\vec b=\begin{bmatrix}2\\-1\\2\end{bmatrix}$。求 $\vec a\cdot\vec b$，夾角係銳角定鈍角？
+
+#### D. 叉積
+
+10. $\vec a=\begin{bmatrix}2\\0\\1\end{bmatrix}$、$\vec b=\begin{bmatrix}0\\2\\0\end{bmatrix}$。求 $\vec a\times\vec b$ 同 $\vec b\times\vec a$。
+11. $\vec a=\begin{bmatrix}1\\2\\0\end{bmatrix}$、$\vec b=\begin{bmatrix}0\\1\\3\end{bmatrix}$。求兩個次序嘅叉積，比較長度。
+12. $\vec a=\begin{bmatrix}2\\-1\\3\end{bmatrix}$、$\vec b=\begin{bmatrix}4\\-2\\6\end{bmatrix}$。求兩個次序嘅叉積，用平行四邊形面積解釋結果。
 
 ::: details GeoGebra 核對答案
 
-1. $\overrightarrow{AB}=\begin{bmatrix}3\\4\end{bmatrix}$，即係向右 3、向上 4；模係 5，係 A 到 B 嘅直線距離。
-2. 和係 $\begin{bmatrix}-1\\3\end{bmatrix}$，差係 $\begin{bmatrix}5\\-5\end{bmatrix}$。兩支箭由同一點出發時，差向量由 $\vec{b}$ 嘅箭頭指向 $\vec{a}$ 嘅箭頭。
-3. $\vec{F}\cdot\vec{d}=24\,\mathrm J$。位移沿 $y$ 方向，所以只計 $y$ 分量。
-4. $\vec{a}\times\vec{b}=\begin{bmatrix}-2\\0\\4\end{bmatrix}$；$\vec{b}\times\vec{a}=\begin{bmatrix}2\\0\\-4\end{bmatrix}$。兩支結果反向，長度都係 $2\sqrt 5$。
+1. $(3,4)$，模係 $5$。
+2. $(-4,3)$，模係 $5$。
+3. $(2,-1,2)$，模係 $3$。
+4. 和 $(-1,3)$，差 $(5,-5)$，$2\vec a=(4,-2)$。
+5. 和 $(3,5)$，差 $(-5,1)$，$2\vec a=(-2,6)$。
+6. 和 $(3,-1,2)$，差 $(-1,-3,4)$，$2\vec a=(2,-4,6)$。
+7. $24\,\mathrm J$。只有 $y$ 分量有貢獻。
+8. $0$。兩支非零向量互相垂直，夾角係 $90^\circ$。
+9. $-6$。夾角係鈍角。
+10. $(-2,0,4)$ 同 $(2,0,-4)$。
+11. $(6,-3,1)$ 同 $(-6,3,-1)$，模都係 $\sqrt{46}$。
+12. 兩個結果都係 $(0,0,0)$。兩支向量平行，所以面積係零。
 
 :::
 

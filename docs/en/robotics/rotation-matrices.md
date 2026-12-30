@@ -126,21 +126,61 @@ Use the two transformed basis vectors in each row to write its matrix. In GeoGeb
 
 :::
 
+::: tip Calculate in GeoGebra
+
+Open [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) and select **CAS** (運算區). Enter each line in a new row and press **Enter**.
+
+1. Define the rotation matrix from the blue formula. `:=` keeps the angle symbolic. Each inner pair of braces is one row.
+
+```text
+R(θ) := {{cos(θ), -sin(θ)}, {sin(θ), cos(θ)}}
+```
+
+2. Enter an angle directly in the function. Include `°` for degrees. For $90^\circ$, enter
+
+```text
+R(90°)
+```
+
+You get $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$. You can reuse `R` with another angle, such as `R(20°)`. A number without `°` is treated as radians, so `R(pi/2)` also gives the 90° matrix.
+
+3. To check the rock’s new coordinates, multiply the matrix at 90° by the original column vector.
+
+```text
+R(90°) * {{2}, {1}}
+```
+
+The result is $\begin{bmatrix}-1\\2\end{bmatrix}$. Try the following for a clockwise rotation on the fixed grid.
+
+```text
+R(-90°) * {{2}, {1}}
+```
+
+:::
+
 ## Exercises
 
 In every question, keep the $x$ and $y$ axes fixed. All rotations are about the origin. Choose one answer per question.
 
-Use the first column to find the angle. After a turn of $\theta$, the positive $x$ direction has components $\cos\theta$ and $\sin\theta$. Use positive angles for anticlockwise turns and negative angles for clockwise turns.
-
-| $\theta$ | $\cos\theta$ | $\sin\theta$ |
-| --- | ---: | ---: |
-| $30^\circ$ | $\frac{\sqrt3}{2}$ | $\frac12$ |
-| $45^\circ$ | $\frac{\sqrt2}{2}$ | $\frac{\sqrt2}{2}$ |
-| $60^\circ$ | $\frac12$ | $\frac{\sqrt3}{2}$ |
+Read the columns to see where the two basis vectors go. Decide the direction of rotation, then identify the angle. Use positive angles for anticlockwise turns and negative angles for clockwise turns. You can check your choice in GeoGebra after you decide.
 
 ### A. Identify the rotation from the matrix (5 questions)
 
-Read the columns to see where the positive $x$ and $y$ directions go.
+Without using a calculator, read each column to see where the unit vectors go. Recall that $\mathbf i$ points along positive $x$ and $\mathbf j$ along positive $y$.
+
+For example, read the rotation matrix $R$ from the excavator example in the same way.
+
+$$
+R=\begin{bmatrix}0&-1\\1&0\end{bmatrix},\qquad
+\underbrace{\begin{bmatrix}0\\1\end{bmatrix}}_{\text{col 1 }(R\mathbf i)}
+\qquad
+\underbrace{\begin{bmatrix}-1\\0\end{bmatrix}}_{\text{col 2 }(R\mathbf j)}
+$$
+
+- **Column 1** has $x=0$ and $y=1$. On the fixed grid, $\mathbf i$ goes from positive $x$ to positive $y$.
+- **Column 2** has $x=-1$ and $y=0$. On the fixed grid, $\mathbf j$ goes from positive $y$ to negative $x$.
+
+Both directions turn $90^\circ$ anticlockwise. Read the columns in the same way for the questions below.
 
 1. $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$
    - A. 90° clockwise
@@ -172,39 +212,27 @@ Read the columns to see where the positive $x$ and $y$ directions go.
    - C. 30° anticlockwise
    - D. 60° clockwise
 
-### B. Choose the matrix for the rotation (5 questions)
+### B. Calculate the rotation matrix in GeoGebra (5 questions)
 
-Predict where the basis vectors will point, then choose the matrix.
+Open **CAS** in GeoGebra Calculator Suite. If you already defined `R(θ)` in the tutorial above, use it again. Otherwise, enter this definition once.
+
+```text
+R(θ) := {{cos(θ), -sin(θ)}, {sin(θ), cos(θ)}}
+```
+
+For each question, enter the signed angle directly in `R`. Use a positive angle for anticlockwise rotation and a negative angle for clockwise rotation. For example, to enter 20°,
+
+```text
+R(20°)
+```
+
+Replace `20°` with the angle for each question. Write down the resulting matrix.
 
 1. 90° clockwise
-   - A. $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$
-   - B. $\begin{bmatrix}0&1\\-1&0\end{bmatrix}$
-   - C. $\begin{bmatrix}-1&0\\0&-1\end{bmatrix}$
-   - D. $\begin{bmatrix}1&0\\0&1\end{bmatrix}$
-
 2. 30° anticlockwise
-   - A. $\begin{bmatrix}\frac{\sqrt3}{2}&\frac12\\-\frac12&\frac{\sqrt3}{2}\end{bmatrix}$
-   - B. $\begin{bmatrix}\frac12&-\frac{\sqrt3}{2}\\\frac{\sqrt3}{2}&\frac12\end{bmatrix}$
-   - C. $\begin{bmatrix}\frac12&\frac{\sqrt3}{2}\\-\frac{\sqrt3}{2}&\frac12\end{bmatrix}$
-   - D. $\begin{bmatrix}\frac{\sqrt3}{2}&-\frac12\\\frac12&\frac{\sqrt3}{2}\end{bmatrix}$
-
 3. 45° clockwise
-   - A. $\begin{bmatrix}\frac{\sqrt2}{2}&\frac{\sqrt2}{2}\\-\frac{\sqrt2}{2}&\frac{\sqrt2}{2}\end{bmatrix}$
-   - B. $\begin{bmatrix}\frac{\sqrt2}{2}&-\frac{\sqrt2}{2}\\\frac{\sqrt2}{2}&\frac{\sqrt2}{2}\end{bmatrix}$
-   - C. $\begin{bmatrix}\frac{\sqrt3}{2}&\frac12\\-\frac12&\frac{\sqrt3}{2}\end{bmatrix}$
-   - D. $\begin{bmatrix}\frac{\sqrt3}{2}&-\frac12\\\frac12&\frac{\sqrt3}{2}\end{bmatrix}$
-
 4. 60° anticlockwise
-   - A. $\begin{bmatrix}\frac{\sqrt3}{2}&-\frac12\\\frac12&\frac{\sqrt3}{2}\end{bmatrix}$
-   - B. $\begin{bmatrix}\frac{\sqrt3}{2}&\frac12\\-\frac12&\frac{\sqrt3}{2}\end{bmatrix}$
-   - C. $\begin{bmatrix}\frac12&-\frac{\sqrt3}{2}\\\frac{\sqrt3}{2}&\frac12\end{bmatrix}$
-   - D. $\begin{bmatrix}\frac12&\frac{\sqrt3}{2}\\-\frac{\sqrt3}{2}&\frac12\end{bmatrix}$
-
 5. 180° rotation
-   - A. $\begin{bmatrix}1&0\\0&-1\end{bmatrix}$
-   - B. $\begin{bmatrix}-1&0\\0&-1\end{bmatrix}$
-   - C. $\begin{bmatrix}0&1\\-1&0\end{bmatrix}$
-   - D. $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$
 
 ::: details Optional | Scaling and shear
 
@@ -226,7 +254,13 @@ Predict where the basis vectors will point, then choose the matrix.
 
 **A.** 1. B　2. D　3. A　4. C　5. D
 
-**B.** 1. B　2. D　3. A　4. C　5. B
+**B.**
+
+1. $\begin{bmatrix}0&1\\-1&0\end{bmatrix}$
+2. $\begin{bmatrix}\frac{\sqrt3}{2}&-\frac12\\\frac12&\frac{\sqrt3}{2}\end{bmatrix}$
+3. $\begin{bmatrix}\frac{\sqrt2}{2}&\frac{\sqrt2}{2}\\-\frac{\sqrt2}{2}&\frac{\sqrt2}{2}\end{bmatrix}$
+4. $\begin{bmatrix}\frac12&-\frac{\sqrt3}{2}\\\frac{\sqrt3}{2}&\frac12\end{bmatrix}$
+5. $\begin{bmatrix}-1&0\\0&-1\end{bmatrix}$
 
 **Optional.** 1. A. Double $x$ and keep $y$ unchanged. 2. C. Row 1 gives $x-y$ and row 2 keeps $y$ unchanged.
 
