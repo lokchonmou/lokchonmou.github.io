@@ -30,3 +30,7 @@
 - [中國電動車為何可以這麼便宜？](./ai-discussion-notes/china-electric-vehicle-cost.md)（2026-12-31）
 - [AI 與量子電腦，誰更威脅加密？](./ai-discussion-notes/ai-quantum-cryptography.md)（2026-12-31）
 - [讓漢字走進電腦的人：朱邦復先生的創新與選擇](./ai-discussion-notes/chu-bong-foo-cangjie.md)（2026-12-29）
+
+### 歷史與國際時事
+
+- [古巴導彈危機：世界如何走到核戰邊緣？](./ai-discussion-notes/cuban-missile-crisis.md)（2026-12-30）

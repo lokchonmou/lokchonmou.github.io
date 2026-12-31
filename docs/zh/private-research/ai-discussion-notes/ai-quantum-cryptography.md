@@ -30,6 +30,20 @@ NIST 於 2024 年公布三項核心標準：[3]
 
 PQC 與量子金鑰分發（QKD）用途有重疊，但技術路線完全不同。前者透過數學算法保護金鑰與簽署，通常可在現有網絡和硬件上逐步部署；後者利用量子物理傳遞金鑰，需要專用通訊設備，亦不能自動解決端點、伺服器或帳戶被入侵的問題。
 
+### 以香港理大的 150 公里量子通訊網絡為例
+
+我這次研究的起點，正是香港理工大學在 2026 年 12 月底公布的量子晶片通訊網絡。理大團隊與電訊營運商合作，把紅磡校園、將軍澳及屯門數據中心等連接起來，在實際商業光纖環境測試超過 150 公里。研究採用時脈為 6.7 GHz 的量子晶片，結合 QKD、PQC 與 AES；6.7 GHz 是晶片的工作時脈，而不是資料加密或金鑰分發速度。[22]
+
+我原先的疑問是：如果一個系統仍然連接互聯網，單靠物理層的量子技術究竟有多大意義？
+
+QKD 的作用是協助通訊雙方建立共享秘密金鑰。利用量子態的測量特性，系統可以估計通道有否受到干擾，避免使用不符合安全條件的金鑰。但 QKD 本身不會加密整個資料庫，也不會辨認登入者的身份。理大的做法是把三種技術配合：QKD 提供另一種金鑰分發途徑，PQC 提供抗量子的數學密碼機制，AES 則負責實際資料加密。
+
+它不需要讓整個系統從互聯網斷開。可是，如果應用程式有漏洞、管理員帳戶被盜，或者資料到達伺服器後被直接讀取，光纖上的量子保護就無法解決那些問題。QKD 亦需要額外的身份認證、設備安全及端點保護。
+
+英國 NCSC 的量子安全技術白皮書對 QKD 採取審慎立場：它要求配合抗量子的身份認證，不建議把 QKD 作為關鍵網絡唯一的安全依據，並以可在現有系統部署的抗量子密碼技術作為主要方向。[23]
+
+對我而言，理大的實驗有工程研究價值，尤其適合評估固定數據中心之間的高敏感度專線。但一般企業和互聯網服務，優先投入 PQC 遷移、身份認證和端點安全，通常更具成本效益。
+
 ## 三、RSA 退役，AES 是否也要退役？
 
 現代 HTTPS/TLS 通訊並不是單純用 RSA 加密整段資料。以 TLS 1.3 的典型架構為例，ECDHE 負責建立共享金鑰，RSA 或 ECDSA 簽署則用於身份驗證，而大量資料本身由 AES-GCM 或其他對稱算法加密。
@@ -119,3 +133,5 @@ Crypto Agility（密碼敏捷性）意味着能在維持安全運作及相容性
 - [19] [NIST IR 8545，HQC 遴選報告](https://csrc.nist.gov/pubs/ir/8545/final)
 - [20] [Reuters，After weeks of speculation, NSA identifies vulnerable cryptographic algorithms（2026-12-30）](https://www.reuters.com/business/finance/after-weeks-speculation-nsa-identifies-vulnerable-cryptographic-algorithms-2026-12-30/)
 - [21] [Financial Times，US urges companies to accelerate efforts to upgrade encryption](https://www.ft.com/content/6310144b-27b6-4157-816e-99761d277ee7)
+- [22] [香港理工大學，理大建成 150 公里高速量子晶片網絡（2026-12-29）](https://www.polyu.edu.hk/tc/media/media-releases/2026/1229_polyu-establishes-150km-high-speed-quantum-chip-network/)
+- [23] [英國 NCSC，Quantum security technologies（QKD 立場）](https://www.ncsc.gov.uk/sites/default/files/2026-05/Quantum-security-technologies.pdf)
