@@ -14,7 +14,9 @@
 6. [齊次變換與座標系串接](./homogeneous-transformations.md)
 7. [三維齊次變換](./3d-homogeneous-transformations.md)
 
-[附章｜由旋轉矩陣到四元數與遊戲圖像](./quaternions-and-game-graphics.md)
+[附章一｜由旋轉矩陣到四元數與遊戲圖像](./quaternions-and-game-graphics.md)
+
+[附章二｜相機像素到場地真實座標（Shear → Homography）](./camera-pixels-to-arena-coordinates.md)
 
 ## 基礎複習
 

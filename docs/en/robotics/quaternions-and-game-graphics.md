@@ -1,12 +1,12 @@
 ---
-title: From Rotation Matrices to Quaternions and Game Graphics
+title: Appendix 1 | From Rotation Matrices to Quaternions and Game Graphics
 ---
 
 <script setup>
 import { withBase } from "vitepress"
 </script>
 
-# From Rotation Matrices to Quaternions and Game Graphics
+# Appendix 1 | From Rotation Matrices to Quaternions and Game Graphics
 
 ## 1. Can one turn do the job of two?
 
@@ -151,3 +151,5 @@ Look past the guards at the side walls. The wall texture appears smaller deeper 
 2. The image becomes half as wide.
 
 :::
+
+[Appendix 2 | From camera pixels to arena coordinates](./camera-pixels-to-arena-coordinates.md)

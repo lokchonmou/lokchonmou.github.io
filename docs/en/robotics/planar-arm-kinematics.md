@@ -81,40 +81,9 @@ The tool points at the total angle $q_1+q_2$. Read its position from the last co
 
 :::
 
-::: details Multiply the matrices in SymPy
-
-Declare the four quantities as symbols. Define $R(q)$ and $X(L)$ as $3\times3$ matrices, then multiply them with <code>*</code>. Apply <code>trigsimp</code> to each entry to combine the sine and cosine terms. When substituting angles, SymPy uses radians, so enter $90^\circ$ as <code>pi/2</code>.
-
-```python
-from sympy import Matrix, cos, sin, symbols, trigsimp, pi
-
-q1, q2, L1, L2 = symbols("q1 q2 L1 L2", real=True)
-
-def R(q):
-    return Matrix([[cos(q), -sin(q), 0],
-                   [sin(q),  cos(q), 0],
-                   [0,       0,      1]])
-
-def X(L):
-    return Matrix([[1, 0, L],
-                   [0, 1, 0],
-                   [0, 0, 1]])
-
-T_AT = R(q1) * X(L1) * R(q2) * X(L2)
-T_AT = T_AT.applyfunc(trigsimp)
-print(T_AT)
-
-example = T_AT.subs({q1: pi/2, q2: -pi/2, L1: 2, L2: 1})
-print(example)
-```
-
-The second printed matrix should be $\begin{bmatrix}1&0&1\\0&1&2\\0&0&1\end{bmatrix}$, the same result as the numerical example.
-
-:::
-
 ::: tip Calculate in GeoGebra
 
-Open [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) and select **CAS**. Enter each line in a new row. Use `:=` to define functions and assign expressions.
+Open [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) and select **CAS**. Start a new worksheet and enter each line in a new row. Use `:=` to define functions.
 
 Define the rotation and translation matrices as functions.
 
@@ -123,22 +92,21 @@ R(θ) := {{cos(θ), -sin(θ), 0}, {sin(θ), cos(θ), 0}, {0, 0, 1}}
 X(L) := {{1, 0, L}, {0, 1, 0}, {0, 0, 1}}
 ~~~
 
-Multiply the matrices using the joint angles and link lengths.
+Define the FK transform as a function. In the input line, `q1,L1,q2,L2` are local parameter names for $q_1,L_1,q_2,L_2$. GeoGebra can substitute into these names. Keep the order shown in the blue formula.
 
 ~~~text
-m := R(q_1) * X(L_1) * R(q_2) * X(L_2)
-Simplify(m)
+T_{AT}(q1,L1,q2,L2) := R(q1) * X(L1) * R(q2) * X(L2)
 ~~~
 
-Substitute the example values. The angle `pi/2` is 90°.
+Call the function with the example values. Add `°` to each angle.
 
 ~~~text
-Substitute(m, {q_1 = pi/2, q_2 = -pi/2, L_1 = 2, L_2 = 1})
+T_{AT}(90°,2,-90°,1)
 ~~~
 
 The result should be $\begin{bmatrix}1&0&1\\0&1&2\\0&0&1\end{bmatrix}$. Read the last column to check that the tool is at $(1,2)$.
 
-[GeoGebra function guide](https://geogebra.github.io/docs/manual/en/CAS_View/) · [Matrix input](https://geogebra.github.io/docs/manual/en/Matrices/) · [Substitute](https://geogebra.github.io/docs/manual/en/commands/Substitute/)
+[GeoGebra function guide](https://geogebra.github.io/docs/manual/en/CAS_View/) · [Matrix input](https://geogebra.github.io/docs/manual/en/Matrices/)
 
 :::
 
@@ -244,23 +212,25 @@ The function $\operatorname{atan2}(y,x)$ gives the target bearing in the correct
 
 ::: tip Calculate IK in GeoGebra
 
-Open [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) and select **CAS**. Enter each line in a new row. Use the same symbols as the IK formula above. Leave the target coordinates and link lengths symbolic for now.
+Open [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) and select **CAS**. Start a new worksheet. Enter each line and press Enter.
+
+Use `L1,L2` as local parameter names for the link lengths $L_1,L_2$. When a function inside another uses the same parameter names, GeoGebra fills in the inputs automatically. For example, `d` here uses `x,y`.
 
 ~~~text
-d := sqrt(x_t^2 + y_t^2)
-C := (d^2 - L_1^2 - L_2^2) / (2*L_1*L_2)
-φ := atan2(y_t, x_t)
-α := acos((L_1^2 + d^2 - L_2^2) / (2*L_1*d))
-sol := {{φ-α, acos(C)}, {φ+α, -acos(C)}}
+d(x,y) := sqrt(x^2+y^2)
+C(x,y,L1,L2) := (d^2-L1^2-L2^2)/(2*L1*L2)
+φ(x,y) := atan2(y,x)
+α(x,y,L1,L2) := acos((L1^2+d^2-L2^2)/(2*L1*d))
+sol(x,y,L1,L2) := {{φ-α,acos(C)},{φ+α,-acos(C)}}
 ~~~
 
-Each row of `sol` gives one pair $(q_1,q_2)$ in radians. For the target $(1,2)$ and link lengths 2 and 1, substitute the values and convert to degrees.
+Each row of `sol` gives one pair $(q_1,q_2)$ in radians. Call it with the target $(1,2)$ and link lengths 2 and 1. Multiply by $180/\pi$ to display degrees.
 
 ~~~text
-Numeric(Substitute(sol, {x_t = 1, y_t = 2, L_1 = 2, L_2 = 1}) * 180/pi)
+Numeric(sol(1,2,2,1)*180/pi)
 ~~~
 
-The pairs should be approximately $(36.87^\circ,90^\circ)$ and $(90^\circ,-90^\circ)$. Check either pair by substituting its angles into the FK position equations.
+The pairs should be approximately $(36.87^\circ,90^\circ)$ and $(90^\circ,-90^\circ)$. Change the four inputs to try another reachable target and arm. Check either pair in the FK position equations.
 
 :::
 

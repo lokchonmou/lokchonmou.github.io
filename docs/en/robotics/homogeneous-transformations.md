@@ -178,7 +178,13 @@ Then calculate $\,{}^AT_C$ using the two named matrices. Enter
 T_{AC} := T_{AB} * T_{BC}
 ```
 
-The last column should be $(2,2,1)^T$. Keep `T_{AC}` for Section 4.
+The last column should be as follows.
+
+$$
+\begin{bmatrix}2\\2\\1\end{bmatrix}
+$$
+
+ Keep `T_{AC}` for Section 4.
 
 :::
 
@@ -232,7 +238,6 @@ T_{GC} := T_{GA} * T_{AC}
 ```
 
 :::
-
 
 $$
 {}^GT_C=\begin{bmatrix}1&0&-3\\0&1&-2\\0&0&1\end{bmatrix}

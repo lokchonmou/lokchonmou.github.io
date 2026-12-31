@@ -20,6 +20,17 @@ Switch from **Top** to **Side**. Which is highest: the mobile camera, the tag, o
 
 ## 2. Read a $4\times4$ transformation
 
+::: info General 3D form
+
+$$
+{}^AT_B=\begin{bmatrix}R&\mathbf t\\\mathbf{0}_{1\times3}&1\end{bmatrix},\qquad
+R=R_z(\psi)R_y(\theta)R_x(\phi),\qquad \mathbf t=\begin{bmatrix}x\\y\\z\end{bmatrix}.
+$$
+
+Here $R$ gives the three axis directions and $\mathbf t$ gives the origin in the reference frame. We use the ZYX angles from M5 to multiply the rotations in the GeoGebra steps.
+
+:::
+
 Start with the tag origin in camera coordinates, $(1,0,\tfrac12)$. One metre along camera $+x_B$ is one metre along global $+y_G$. Half a metre along $+z_B$ is half a metre up. Add the camera origin to that offset.
 
 $$
@@ -27,6 +38,31 @@ $$
 $$
 
 The first three columns of $\,{}^GT_B$ give the camera’s axis directions in $G$. The fourth column gives its origin. The final $1$ lets the matrix add the translation to the point.
+
+::: tip Calculate in GeoGebra
+
+Open [GeoGebra Calculator Suite](https://www.geogebra.org/calculator) and select **CAS**. Start a new worksheet for M7. In M5, $R_x$, $R_y$ and $R_z$ were $3\times3$ matrices. Here we add a fourth row and column so that rotations and translations can be multiplied as $4\times4$ matrices.
+
+Enter these definitions one row at a time and press Enter after each. `X_3` is the translation matrix with origin $(x,y,z)$.
+
+```text
+R_x(φ) := {{1,0,0,0},{0,cos(φ),-sin(φ),0},{0,sin(φ),cos(φ),0},{0,0,0,1}}
+R_y(θ) := {{cos(θ),0,sin(θ),0},{0,1,0,0},{-sin(θ),0,cos(θ),0},{0,0,0,1}}
+R_z(ψ) := {{cos(ψ),-sin(ψ),0,0},{sin(ψ),cos(ψ),0,0},{0,0,1,0},{0,0,0,1}}
+X_3(x,y,z) := {{1,0,0,x},{0,1,0,y},{0,0,1,z},{0,0,0,1}}
+```
+
+Use only the rotations needed for the pose. In ZYX order, keep the factors in the order $R_z R_y R_x$ and omit any zero-angle rotations. Put $X_3$ on the left to add the translation.
+
+The camera turns $90^\circ$ about $z_G$ and its origin is $(2,1,1)$. Add `°` to the angle and generate `T_{GB}`.
+
+```text
+T_{GB} := X_3(2,1,1) * R_z(90°)
+```
+
+Keep these functions and matrices in the same worksheet for the next steps.
+
+:::
 
 ## 3. Find the tag’s global pose
 
@@ -43,6 +79,25 @@ $$
 $$
 
 The result gives the tag origin at $(2,2,\tfrac32)$. Its axes point along $+y_G,+z_G,+x_G$, in that order. The tag and the camera both point along global $+y_G$ with their local $+x$ axes.
+
+::: tip Calculate in GeoGebra
+
+The tag turns $90^\circ$ about camera $+x_B$. Use roll $90^\circ$, yaw and pitch $0^\circ$, and origin $(1,0,1/2)$. Generate `T_{BC}`, then reuse `T_{GB}` to find `T_{GC}`.
+
+```text
+T_{BC} := X_3(1,0,1/2) * R_x(90°)
+T_{GC} := T_{GB} * T_{BC}
+```
+
+The last column of `T_{GC}` is as follows.
+
+$$
+\begin{bmatrix}2\\2\\3/2\\1\end{bmatrix}
+$$
+
+Keep it for Section 4.
+
+:::
 
 ## 4. Find the tag relative to the gripper
 
@@ -72,21 +127,43 @@ $$
 
 The tag origin is $(0,-1,\tfrac12)$ in $T$. From the TCP, move one metre along $-y_T$ and half a metre down along $+z_T$. The first three columns give $+x_T,-z_T,+y_T$ as the tag’s axes.
 
-Enter the three given poses in GeoGebra and check both products.
+::: tip Calculate in GeoGebra
+
+The TCP axes correspond to $R_z(90^\circ)R_x(180^\circ)$ in ZYX order. Its origin is $(3,2,2)$. Generate `T_{GT}`, invert it to get `T_{TG}`, then multiply by the existing `T_{GC}`. Enter each line and press Enter.
 
 ```text
-m = {{0,-1,0,2},{1,0,0,1},{0,0,1,1},{0,0,0,1}}
-n = {{1,0,0,1},{0,0,-1,0},{0,1,0,1/2},{0,0,0,1}}
-g = {{0,1,0,3},{1,0,0,2},{0,0,-1,2},{0,0,0,1}}
-m * n
-Invert(g) * (m * n)
+T_{GT} := X_3(3,2,2) * R_z(90°) * R_x(180°)
+T_{TG} := Invert(T_{GT})
+T_{TC} := T_{TG} * T_{GC}
 ```
+
+The last column of `T_{TC}` is as follows.
+
+$$
+\begin{bmatrix}0\\-1\\1/2\\1\end{bmatrix}
+$$
+
+
+
+:::
 
 ## Quick check
 
 The second tag has frame $D$. It aligns with the mobile camera axes, and its origin in $B$ is $(1,0,0)$. Find its origin in $G$ and in $T$.
 
 <iframe :src="withBase('/interactive/3d-workcell/index.html?lang=en&amp;view=practice')" title="Practice workcell showing the second AprilTag D and frames B, T and G" style="display:block;width:100%;height:530px;border:0"></iframe>
+
+::: tip Calculate in GeoGebra
+
+Keep `T_{GB}` and `T_{TG}`. The second tag has no rotation relative to the camera. Translate to $(1,0,0)$, then compose the transforms. Read the last column of each result.
+
+```text
+T_{BD} := X_3(1,0,0)
+T_{GD} := T_{GB} * T_{BD}
+T_{TD} := T_{TG} * T_{GD}
+```
+
+:::
 
 ::: details Answer
 
@@ -111,7 +188,6 @@ $$
 The origin of $D$ is **$(0,-1,1)$ in $T$**. Switch to **Side** to check the one-metre drop from the TCP to the tag.
 
 :::
-
 
 ## Exercises
 
@@ -147,6 +223,14 @@ Calculate $\,{}^TT_F$. Read the top three entries of its last column to find the
 
 For each tag, compose the transforms from the tag to the camera, then to the global frame, then to the TCP.
 
+Keep `T_{GB}` and `T_{TG}` from the example in the same CAS worksheet. If starting a new worksheet, define the rotations and translation as in Section 2, then enter each line below.
+
+```text
+T_{GB} := X_3(2,1,1) * R_z(90°)
+T_{GT} := X_3(3,2,2) * R_z(90°) * R_x(180°)
+T_{TG} := Invert(T_{GT})
+```
+
 **1.**
 
 $$
@@ -155,6 +239,13 @@ $$
 
 The last column gives $(1,-1,1)$ in $T$.
 
+In GeoGebra, the tag has no rotation relative to the camera. Enter the translation and multiply in the same order as the equation. Press Enter after each line.
+
+```text
+T_{BE} := X_3(2,0,0)
+T_{TE} := T_{TG} * T_{GB} * T_{BE}
+```
+
 **2.**
 
 $$
@@ -162,5 +253,12 @@ $$
 $$
 
 The last column gives $(0,-2,0)$ in $T$.
+
+The tag turns about $+z_B$ by $180^\circ$. Use the same chain in GeoGebra.
+
+```text
+T_{BF} := X_3(1,1,1) * R_z(180°)
+T_{TF} := T_{TG} * T_{GB} * T_{BF}
+```
 
 :::

@@ -1,12 +1,12 @@
 ---
-title: 由旋轉矩陣到四元數與遊戲圖像
+title: 附章一｜由旋轉矩陣到四元數與遊戲圖像
 ---
 
 <script setup>
 import { withBase } from "vitepress"
 </script>
 
-# 由旋轉矩陣到四元數與遊戲圖像（From Rotation Matrices to Quaternions and Game Graphics）
+# 附章一｜由旋轉矩陣到四元數與遊戲圖像（From Rotation Matrices to Quaternions and Game Graphics）
 
 ## 1. 轉一次，可唔可以做到轉兩次嘅效果？
 
@@ -149,3 +149,5 @@ $$
 2. 畫面闊度會變成一半。
 
 :::
+
+[附章二｜相機像素到場地真實座標（Shear → Homography）](./camera-pixels-to-arena-coordinates.md)

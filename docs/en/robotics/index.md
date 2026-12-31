@@ -14,7 +14,9 @@
 6. [Homogeneous transformations and frame composition](./homogeneous-transformations.md)
 7. [3D homogeneous transformations](./3d-homogeneous-transformations.md)
 
-[Appendix | From Rotation Matrices to Quaternions and Game Graphics](./quaternions-and-game-graphics.md)
+[Appendix 1 | From Rotation Matrices to Quaternions and Game Graphics](./quaternions-and-game-graphics.md)
+
+[Appendix 2 | From camera pixels to arena coordinates](./camera-pixels-to-arena-coordinates.md)
 
 ## Foundations Review
 

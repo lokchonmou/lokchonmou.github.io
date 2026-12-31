@@ -81,40 +81,9 @@ $$
 
 :::
 
-::: details 用 SymPy 乘出通式
-
-先將四個量定義做符號，再寫出 $3\times3$ 嘅 $R(q)$ 同 $X(L)$，用 <code>*</code> 相乘。對矩陣每一格用 <code>trigsimp</code>，就可以將 sin 同 cos 化成合角形式。代入角度嗰陣，SymPy 用弧度，所以 $90^\circ$ 要寫成 <code>pi/2</code>。
-
-```python
-from sympy import Matrix, cos, sin, symbols, trigsimp, pi
-
-q1, q2, L1, L2 = symbols("q1 q2 L1 L2", real=True)
-
-def R(q):
-    return Matrix([[cos(q), -sin(q), 0],
-                   [sin(q),  cos(q), 0],
-                   [0,       0,      1]])
-
-def X(L):
-    return Matrix([[1, 0, L],
-                   [0, 1, 0],
-                   [0, 0, 1]])
-
-T_AT = R(q1) * X(L1) * R(q2) * X(L2)
-T_AT = T_AT.applyfunc(trigsimp)
-print(T_AT)
-
-example = T_AT.subs({q1: pi/2, q2: -pi/2, L1: 2, L2: 1})
-print(example)
-```
-
-第二次印出嚟嘅矩陣應該係 $\begin{bmatrix}1&0&1\\0&1&2\\0&0&1\end{bmatrix}$，同上面數值例題一樣。
-
-:::
-
 ::: tip 用 GeoGebra 計算
 
-開啟 [GeoGebra Calculator Suite](https://www.geogebra.org/calculator)，選 **運算區（CAS）**。每行輸入一個運算列，用 `:=` 定義函數或賦值。
+開啟 [GeoGebra Calculator Suite](https://www.geogebra.org/calculator)，選 **運算區（CAS）**，開新工作區。每行輸入一個運算列，用 `:=` 定義函數。
 
 先定義旋轉同平移矩陣函數。
 
@@ -123,22 +92,21 @@ R(θ) := {{cos(θ), -sin(θ), 0}, {sin(θ), cos(θ), 0}, {0, 0, 1}}
 X(L) := {{1, 0, L}, {0, 1, 0}, {0, 0, 1}}
 ~~~
 
-用關節角同連桿長度計矩陣乘積。
+將 FK 變換定義成函數。輸入行用 `q1,L1,q2,L2` 做局部參數名稱，分別代表通式嘅 $q_1,L_1,q_2,L_2$。GeoGebra 可以代入呢啲名稱，次序跟藍色公式。
 
 ~~~text
-m := R(q_1) * X(L_1) * R(q_2) * X(L_2)
-Simplify(m)
+T_{AT}(q1,L1,q2,L2) := R(q1) * X(L1) * R(q2) * X(L2)
 ~~~
 
-代入例題數值。 `pi/2` 即係 90°。
+直接呼叫函數計例題，每個角度記得加 `°`。
 
 ~~~text
-Substitute(m, {q_1 = pi/2, q_2 = -pi/2, L_1 = 2, L_2 = 1})
+T_{AT}(90°,2,-90°,1)
 ~~~
 
 結果應該係 $\begin{bmatrix}1&0&1\\0&1&2\\0&0&1\end{bmatrix}$。讀最右欄，核對工具點喺 $(1,2)$。
 
-[GeoGebra 函數指南](https://geogebra.github.io/docs/manual/en/CAS_View/) · [矩陣輸入](https://geogebra.github.io/docs/manual/en/Matrices/) · [代入指令](https://geogebra.github.io/docs/manual/en/commands/Substitute/)
+[GeoGebra 函數指南](https://geogebra.github.io/docs/manual/en/CAS_View/) · [矩陣輸入](https://geogebra.github.io/docs/manual/en/Matrices/)
 
 :::
 
@@ -244,23 +212,25 @@ $\operatorname{atan2}(y,x)$ 會按 $x,y$ 嘅正負，搵出正確象限嘅目標
 
 ::: tip 用 GeoGebra 計 IK
 
-開啟 [GeoGebra Calculator Suite](https://www.geogebra.org/calculator)，選 **運算區（CAS）**。每行輸入一個運算列。沿用上面 IK 通式嘅符號，先保留目標座標同連桿長度做符號。
+開啟 [GeoGebra Calculator Suite](https://www.geogebra.org/calculator)，選 **運算區（CAS）**，開新工作區。逐行輸入，每行按 Enter。
+
+用 `L1,L2` 做連桿長度 $L_1,L_2$ 嘅局部參數名稱。喺另一個函數入面用到相同參數名稱嘅函數時，GeoGebra 會自動套用輸入。例如下面嘅 `d` 會用 `x,y`。
 
 ~~~text
-d := sqrt(x_t^2 + y_t^2)
-C := (d^2 - L_1^2 - L_2^2) / (2*L_1*L_2)
-φ := atan2(y_t, x_t)
-α := acos((L_1^2 + d^2 - L_2^2) / (2*L_1*d))
-sol := {{φ-α, acos(C)}, {φ+α, -acos(C)}}
+d(x,y) := sqrt(x^2+y^2)
+C(x,y,L1,L2) := (d^2-L1^2-L2^2)/(2*L1*L2)
+φ(x,y) := atan2(y,x)
+α(x,y,L1,L2) := acos((L1^2+d^2-L2^2)/(2*L1*d))
+sol(x,y,L1,L2) := {{φ-α,acos(C)},{φ+α,-acos(C)}}
 ~~~
 
-`sol` 每行係一組 $(q_1,q_2)$，角度以弧度表示。目標係 $(1,2)$，兩節長度係 2 同 1，最後代入數值並轉成度數。
+`sol` 每行係一組 $(q_1,q_2)$，角度以弧度表示。代入目標 $(1,2)$ 同長度 2、1，再乘 $180/\pi$ 轉成度數。
 
 ~~~text
-Numeric(Substitute(sol, {x_t = 1, y_t = 2, L_1 = 2, L_2 = 1}) * 180/pi)
+Numeric(sol(1,2,2,1)*180/pi)
 ~~~
 
-兩組角約係 $(36.87^\circ,90^\circ)$ 同 $(90^\circ,-90^\circ)$。將各組角代返 FK 位置式，可以核對工具點都喺 $(1,2)$。
+兩組角約係 $(36.87^\circ,90^\circ)$ 同 $(90^\circ,-90^\circ)$。改函數嘅四個輸入就可以試另一個可達目標同臂長。將各組角代返 FK 位置式核對。
 
 :::
 

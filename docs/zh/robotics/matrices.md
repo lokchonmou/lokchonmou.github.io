@@ -32,6 +32,14 @@ A=\begin{bmatrix}
 \end{bmatrix}
 $$
 
+::: info 睇其他教材時，留意 row 同 column
+
+繁體中文教材（例如台灣教材）常用「列」指 <strong>row</strong>，用「行」指 <strong>column</strong>。簡體中文教材通常用「行」指 <strong>row</strong>，用「列」指 <strong>column</strong>。兩者嘅「行／列」啱啱相反，睇唔同教材時容易混淆。
+
+本課程用「行」表示橫向嘅 row，用「欄」表示直向嘅 column。建議同學同老師溝通時直接用英文 <strong>row</strong> 同 <strong>col</strong>（column 嘅縮寫），再指住矩陣確認方向。
+
+:::
+
 - <strong>行（row）</strong>橫向讀。第 1 行係頭，第 2 行係腳。
 - <strong>欄（column）</strong>直向讀。第 1 欄係雞，第 2 欄係兔。
 - 每一格嘅數叫<strong>元素（entry）</strong>。講位置時，先講第幾行，再講第幾欄。$A$ 嘅第 2 行、第 1 欄係 $2$，即係每隻雞有兩隻腳。
