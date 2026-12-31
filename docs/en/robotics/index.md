@@ -26,4 +26,6 @@
 
 ## Robot Manipulators
 
+[Introduction | Robot manipulators, mobile robots, DOF and workspace](./robot-manipulators-introduction.md)
+
 8. [Robot Arm Kinematics | Planar FK and IK](./planar-arm-kinematics.md)

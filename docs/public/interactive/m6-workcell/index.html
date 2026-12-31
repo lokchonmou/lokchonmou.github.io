@@ -51,8 +51,8 @@ const frameKey=baseAndCamera
   ? tr('A: base. B: camera. The orange block rests on the work surface.','A：底座。B：相機。橙色積木放喺工作面。')
   : showCamera
     ? tr('A: base. B: camera. C: AprilTag.', 'A：底座。B：相機。C：AprilTag.')+
-      (showGripper?tr(' G: gripper.',' G：夾爪。'):'')
-    : tr('A: base. C: AprilTag. G: gripper.', 'A：底座。C：AprilTag。G：夾爪。')
+      (showGripper?tr(' G: planar frame at the gripper tip.',' G：夾爪尖端嘅平面座標系。'):'')
+    : tr('A: base. C: AprilTag. G: planar frame at the gripper tip.', 'A：底座。C：AprilTag。G：夾爪尖端嘅平面座標系。')
 const viewNote=gripperView
   ? tr('The scene is expressed in gripper coordinates. The block is at (−1, 0).','場景用夾爪座標表示。積木喺 (−1, 0)。')
   : tagView
@@ -60,7 +60,7 @@ const viewNote=gripperView
   : showCamera
     ? tr('Dashed line: camera sightline.','虛線係相機視線。')
     : tr('Dashed line: offset from C to G.','虛線係由 C 指去 G 嘅位移。')
-document.querySelector('#legend').textContent=frameKey+' '+viewNote+' '+tr(
+document.querySelector('#legend').textContent=frameKey+' '+viewNote+(showGripper?tr(' At G, xG = zT, yG = yT and zG = −xT.',' 喺 G，xG = zT、yG = yT、zG = −xT。'):'')+' '+tr(
   'Scroll to zoom. Switch to Perspective to orbit.',
   '用滑鼠滾輪縮放。切去透視可以拖動轉視角。'
 )
@@ -207,13 +207,14 @@ try {
     if(origin===G) topOffset=tagView?[5,-28]:[42,11]
     caption((viewMode&&coordinates?name+' '+coordinates:name),origin.clone().add(vec(0,0,.70)),null,topOffset)
     if(baseAndCamera&&origin===C) continue
-    const axes=[vec(1,0,0),vec(0,1,0),vec(0,0,1)]
+    const axes=[vec(1,0,0),vec(0,1,0),vec(0,0,name==='G'?-1:1)]
     axes.forEach((axis,i)=>{
       axis.applyAxisAngle(up,heading)
       const arrow=new THREE.ArrowHelper(axis,origin,.36,0xffffff,.095,.055)
       axisLayer.add(arrow)
-      arrows.push({arrow,i})
-      caption(['x','y','z'][i]+name,origin.clone().addScaledVector(axis,.42),i)
+      const colourIndex=name==='G'?[2,1,0][i]:i
+      arrows.push({arrow,i:colourIndex})
+      caption(name==='G'?['xG / zT','yG / yT','xT'][i]:['x','y','z'][i]+name,origin.clone().addScaledVector(axis,.42),colourIndex)
     })
     const footprint=new THREE.Line(
       new THREE.BufferGeometry().setFromPoints([origin,vec(origin.x,origin.y,.015)]),

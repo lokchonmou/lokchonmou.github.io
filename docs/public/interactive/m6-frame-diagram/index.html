@@ -47,8 +47,8 @@ if(showInverse){
     ?'AprilTag 原點 C 喺底座座標 (2,2)，夾爪尖端喺 (3,2)。虛線由 C 向右指去夾爪尖端，夾爪座標嘅 x 軸向右、y 軸向上。'
     :'The AprilTag origin C is at (2,2) on the base grid. The gripper tip is at (3,2). A dashed arrow points right from C to the tip. The gripper axes at the tip point right for x and up for y.')
   document.querySelector('p').textContent=zh
-    ?'虛線係由標記原點指向夾爪尖端嘅位移，仍然沿底座軸量度。'
-    :'The dashed arrow is the offset from the tag origin to the gripper tip, expressed along the base axes.'
+    ?'虛線係沿底座軸量度嘅位移。尖端嘅平面 xG 沿工具 zT，yG 沿工具 yT；工具 xT 指入紙面。'
+    :'The dashed arrow is the offset in base axes. At the tip, the planar frame has xG along tool zT and yG along tool yT. Tool xT points into the page.'
 }
 if(showTagView){
   canvas.setAttribute('aria-label',zh
@@ -81,8 +81,8 @@ if(showPhysical){
       :'Physical setup from above: A is the reference vehicle chassis. Camera B sits on a second vehicle and looks at the block on a third vehicle.'))
   if(showInverse){
     physical.setAttribute('aria-label',zh
-      ?'實物俯視圖。第二架小車嘅相機 B 望向工作面上積木嘅 AprilTag。第三架小車嘅夾爪尖端喺標記右邊，底座方格上係 (3,2)。夾爪嘅 x 軸向右，y 軸向上。'
-      :'Physical setup from above. Camera B on the second vehicle looks at the AprilTag on the block. The third vehicle’s gripper tip is to the right of the marker, at (3,2) on the base grid. Gripper x points right and gripper y points up.')
+      ?'實物俯視圖。第二架小車嘅相機 B 望向工作面上積木嘅 AprilTag。第三架小車嘅夾爪尖端喺標記右邊，底座方格上係 (3,2)。平面 G 座標嘅 x 軸向右、y 軸向上。工具 z 軸向右、y 軸向上、x 軸指入紙面。'
+      :'Physical setup from above. Camera B on the second vehicle looks at the AprilTag on the block. The third vehicle’s gripper tip is to the right of the marker, at (3,2) on the base grid. The planar G frame points right and up. The tool z axis points right, y up, and x into the page.')
   }
   panels.prepend(physical)
   if(showTag){
@@ -142,8 +142,8 @@ function draw(){
     }
     arrow(0,0,.90,0,red)
     arrow(0,0,0,.78,green)
-    label('xG',.91,0,red)
-    label('yG',.09,.8,green)
+    label('xG = zT',.91,0,red)
+    label('yG = yT',.09,.8,green)
     arrow(-3,-2,-2.48,-2,red)
     arrow(-3,-2,-3,-1.44,green)
     label('xA',-2.45,-2,red)
@@ -236,8 +236,8 @@ function draw(){
     arrow(3,2,3.67,2,red)
     arrow(3,2,3,2.67,green)
     dot(3,2,offset)
-    label('xG',3.7,1.94,red)
-    label('yG',3.08,2.68,green)
+    label('xG = zT',3.7,1.94,red)
+    label('yG = yT',3.08,2.68,green)
     label('C (2, 2)',1.66,1.67,block)
     ctx.textAlign='right'
     label(zh?'夾爪 G (3, 2)':'Gripper G (3, 2)',3.95,.64,offset)
@@ -356,8 +356,15 @@ function drawPhysical(dark,ratio,ink){
       c.textAlign='left'
       c.fillText(label,endX+(dx?2:5),endY+(dx?4:0))
     }
-    gripperAxis(Math.min(18,w*.085),0,dark?'#ff929c':'#b83e4b','xG')
-    gripperAxis(0,-26,dark?'#7cdeb1':'#167957','yG')
+    gripperAxis(Math.min(18,w*.085),0,dark?'#8ebcff':'#205bb0','zT')
+    gripperAxis(0,-26,dark?'#7cdeb1':'#167957','yT')
+    c.strokeStyle=dark?'#ff929c':'#b83e4b'
+    c.lineWidth=1.5
+    c.beginPath()
+    c.arc(tipX,fy,4,0,2*Math.PI)
+    c.moveTo(tipX-2.5,fy-2.5); c.lineTo(tipX+2.5,fy+2.5)
+    c.moveTo(tipX-2.5,fy+2.5); c.lineTo(tipX+2.5,fy-2.5)
+    c.stroke()
     c.fillStyle=marker
     c.font='600 12px system-ui'
     c.textAlign='right'

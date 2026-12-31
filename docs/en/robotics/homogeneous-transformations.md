@@ -206,7 +206,7 @@ $$
 
 ## 4. Find the block relative to the gripper
 
-The gripper tip is at $(3,2)$ in base frame $A$, and its axes point along the base axes. The AprilTag origin is at $(2,2)$ in $A$. To guide the gripper, ask: **Where is the block as seen from the gripper frame $G$?**
+The gripper tip is at $(3,2)$ in base frame $A$. For this 2D exercise, $G$ is a planar frame at the tip with $x_G$ forwards and $y_G$ to the side. Its axes point along the base axes. The 3D tool frame $T$ uses $z_T$ forwards and $y_T$ across the fingertips, so $x_G=z_T$ and $y_G=y_T$ in this scene. The AprilTag origin is at $(2,2)$ in $A$. To guide the gripper, ask: **Where is the block as seen from the gripper frame $G$?**
 
 <iframe :src="withBase('/interactive/m6-workcell/index.html?lang=en&amp;frames=inverse')" title="Top view of the AprilTag and gripper tip" style="display:block;width:100%;height:525px;border:0"></iframe>
 
