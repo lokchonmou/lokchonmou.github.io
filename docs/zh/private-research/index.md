@@ -24,6 +24,7 @@
 - [當 AI 全面超越人類，教育何以仍有意義？——Popper 三個世界與 Bildung](./ai-discussion-notes/education-ai-popper-bildung.md)（2026-12-23）
 - [讀 UNESCO《學習科學》：數學診斷與 AI 教學](./ai-discussion-notes/unesco-science-of-learning.md)（2026-12-19）
 - [工程數學：從概念到應用](./ai-discussion-notes/mathematics-for-engineers.md)（2026-12-31）
+- [當手寫程式成為一門手藝：AI 時代的工程教育應該教甚麼？](./ai-discussion-notes/handwritten-code-engineering-education.md)（2027-01-01）
 
 ### 科技與產業
 
@@ -31,6 +32,7 @@
 - [AI 與量子電腦，誰更威脅加密？](./ai-discussion-notes/ai-quantum-cryptography.md)（2026-12-31）
 - [讓漢字走進電腦的人：朱邦復先生的創新與選擇](./ai-discussion-notes/chu-bong-foo-cangjie.md)（2026-12-29）
 - [Python 為甚麼未能取代 MATLAB？從矩陣計算器到工程工具鏈](./ai-discussion-notes/python-matlab-engineering-toolchain.md)（2027-01-01）
+- [誰來發明二十年後的世界？從 LeCun 與 Musk 的論戰看科學研究、工程與創新](./ai-discussion-notes/lecun-musk-research-engineering.md)（2027-01-01）
 
 ### 歷史與國際時事
 
