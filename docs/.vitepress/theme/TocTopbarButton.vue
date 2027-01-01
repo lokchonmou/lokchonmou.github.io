@@ -4,7 +4,7 @@ import { useData } from 'vitepress'
 
 const { frontmatter, lang } = useData()
 
-const canShow = computed(() => frontmatter.value.layout !== 'home')
+const canShow = computed(() => frontmatter.value.layout !== 'home' && !frontmatter.value.hideToc)
 const label = computed(() => (lang.value?.startsWith('en') ? 'On this page' : '本頁目錄'))
 
 const toggleDrawer = () => {
