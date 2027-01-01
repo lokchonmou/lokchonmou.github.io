@@ -1,4 +1,16 @@
+---
+researchTitle: "數值方法入門：以單擺為例理解 Euler、RK2、RK4"
+researchDate: "2025-10-09"
+researchOrigin: "AI 整理／參考"
+researchTopic: "技術與科學探索"
+researchDateBasis: "舊版 Git 首次提交"
+---
+
 # 數值方法入門：以單擺為例理解 Euler、RK2（midpoint）、RK4（classical）
+
+**{{ $frontmatter.researchOrigin }}** · {{ $frontmatter.researchDate }}（舊版 Git 首次提交）
+
+> 本篇由 AI 生成／整理，供閱讀及參考；內容並不代表我的個人立場。
 
 > 關鍵信息密度高、一步到位。你之後回看，應該可以即刻上手。
 

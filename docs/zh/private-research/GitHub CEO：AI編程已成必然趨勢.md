@@ -1,4 +1,16 @@
+---
+researchTitle: "GitHub CEO：AI 編程已成必然趨勢"
+researchDate: "2025-08-22"
+researchOrigin: "AI 整理／參考"
+researchTopic: "AI 與寫作"
+researchDateBasis: "舊版 Git 首次提交"
+---
+
 # GitHub CEO：AI編程已成必然趨勢 —— 對話與產業觀察
+
+**{{ $frontmatter.researchOrigin }}** · {{ $frontmatter.researchDate }}（舊版 Git 首次提交）
+
+> 本篇由 AI 生成／整理，供閱讀及參考；內容並不代表我的個人立場。
 
 ## 前言：
 

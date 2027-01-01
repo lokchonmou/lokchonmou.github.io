@@ -1,8 +1,16 @@
+---
+researchTitle: "工程數學：從概念到應用"
+researchDate: "2026-12-31"
+researchOrigin: "AI 整理／參考"
+researchTopic: "教育與學習"
+researchDateBasis: "討論／整理日期"
+---
+
 # 工程數學：從概念到應用
 
-*2026-12-31 · AI 討論筆記*
+**{{ $frontmatter.researchOrigin }}** · {{ $frontmatter.researchDate }}
 
-> 本篇由 AI 根據我與它的討論及資料查證整理，以第一身呈現當時的思考脈絡，並非我親自執筆。
+> 本篇源於我的教材構想，由 AI 延伸整理，供日後檢視與參考，並非定稿。
 
 ## 構想的起點與前因
 

@@ -1,6 +1,14 @@
+---
+researchTitle: "當手寫程式成為一門手藝：AI 時代的工程教育應該教甚麼？"
+researchDate: "2027-01-01"
+researchOrigin: "個人觀點／寫作"
+researchTopic: "教育與學習"
+researchDateBasis: "討論／整理日期"
+---
+
 # 當手寫程式成為一門手藝：AI 時代的工程教育應該教甚麼？
 
-*2027-01-01 · AI 討論筆記*
+**{{ $frontmatter.researchOrigin }}** · {{ $frontmatter.researchDate }}
 
 > 本篇由 AI 根據我與它的討論及資料查證整理，以第一身呈現當時的思考脈絡，並非我親自執筆。
 

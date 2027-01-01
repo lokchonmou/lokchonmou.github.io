@@ -1,8 +1,16 @@
+---
+researchTitle: "誰來發明二十年後的世界？從 LeCun 與 Musk 的論戰看科學研究、工程與創新"
+researchDate: "2027-01-01"
+researchOrigin: "AI 整理／參考"
+researchTopic: "科技與產業"
+researchDateBasis: "討論／整理日期"
+---
+
 # 誰來發明二十年後的世界？從 LeCun 與 Musk 的論戰看科學研究、工程與創新
 
-*2027-01-01 · AI 討論筆記*
+**{{ $frontmatter.researchOrigin }}** · {{ $frontmatter.researchDate }}
 
-> 本篇由 AI 根據我提出的研究題目及資料查證整理，以第一身呈現思考脈絡，並非我親自執筆。
+> 本篇由 AI 整理相關資料及討論，供閱讀及參考；內容並不代表我的個人立場。
 
 2026 年最後幾天，Elon Musk 與 2018 年圖靈獎得主 Yann LeCun 再度在 X 上就學術研究的價值展開爭論。這一次，兩人卻出現了一個出乎意料的共識：研究人員與工程師並非兩種高低有別的身份，同一個人完全可以同時從事兩項工作。
 

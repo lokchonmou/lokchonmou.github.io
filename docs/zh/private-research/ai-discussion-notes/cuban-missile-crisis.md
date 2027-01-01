@@ -1,8 +1,16 @@
+---
+researchTitle: "古巴導彈危機：世界如何走到核戰邊緣？"
+researchDate: "2026-12-30"
+researchOrigin: "AI 整理／參考"
+researchTopic: "歷史與國際時事"
+researchDateBasis: "討論／整理日期"
+---
+
 # 古巴導彈危機：世界如何走到核戰邊緣？
 
-*2026-12-30 · AI 討論筆記*
+**{{ $frontmatter.researchOrigin }}** · {{ $frontmatter.researchDate }}
 
-> 本篇由 AI 根據我與它的討論及資料查證整理，以第一身呈現當時的思考脈絡，並非我親自執筆。
+> 本篇由 AI 整理相關資料及討論，供閱讀及參考；內容並不代表我的個人立場。
 
 ## 從一件國際新聞說起
 

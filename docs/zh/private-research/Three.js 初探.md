@@ -1,4 +1,14 @@
+---
+researchTitle: "Three.js 初探"
+researchDate: "2023-11-19"
+researchOrigin: "個人觀點／寫作"
+researchTopic: "技術與科學探索"
+researchDateBasis: "筆記內最晚截圖日期"
+---
+
 # Three.js 初探
+
+**{{ $frontmatter.researchOrigin }}** · {{ $frontmatter.researchDate }}（筆記內最晚截圖日期）
 
 Three.js 是一個跨瀏覽器的 JavaScript 函式庫，用於在網頁瀏覽器中創建和展示動畫的三維電腦圖形。它使用 WebGL，這是一個由瀏覽器支援的 API，允許 JavaScript 直接訪問 GPU。
 

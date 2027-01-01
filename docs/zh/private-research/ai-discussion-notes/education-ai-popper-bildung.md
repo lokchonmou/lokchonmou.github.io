@@ -1,6 +1,14 @@
+---
+researchTitle: "當 AI 全面超越人類，教育何以仍有意義？——Popper 三個世界與 Bildung"
+researchDate: "2026-12-23"
+researchOrigin: "個人觀點／寫作"
+researchTopic: "教育與學習"
+researchDateBasis: "討論／整理日期"
+---
+
 # 當 AI 全面超越人類，教育何以仍有意義？——Popper 三個世界與 Bildung
 
-*2026-12-23 · AI 討論筆記*
+**{{ $frontmatter.researchOrigin }}** · {{ $frontmatter.researchDate }}
 
 > 本篇由 AI 根據我與它的討論及資料查證整理，以第一身呈現當時的思考脈絡，並非我親自執筆。
 

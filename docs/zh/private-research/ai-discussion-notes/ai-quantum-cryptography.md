@@ -1,8 +1,16 @@
+---
+researchTitle: "AI 與量子電腦，誰更威脅加密？"
+researchDate: "2026-12-31"
+researchOrigin: "AI 整理／參考"
+researchTopic: "科技與產業"
+researchDateBasis: "討論／整理日期"
+---
+
 # AI 與量子電腦，誰更威脅加密？
 
-*2026-12-31 · AI 討論筆記*
+**{{ $frontmatter.researchOrigin }}** · {{ $frontmatter.researchDate }}
 
-> 本篇由 AI 根據我與它的討論及資料查證整理，以第一身呈現當時的思考脈絡，並非我親自執筆。
+> 本篇由 AI 整理相關資料及討論，供閱讀及參考；內容並不代表我的個人立場。
 
 *從 PQC、Passkey 到全球密碼學競爭*
 

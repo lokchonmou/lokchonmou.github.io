@@ -1,8 +1,16 @@
+---
+researchTitle: "Python 為甚麼未能取代 MATLAB？從矩陣計算器到工程工具鏈"
+researchDate: "2027-01-01"
+researchOrigin: "AI 整理／參考"
+researchTopic: "科技與產業"
+researchDateBasis: "討論／整理日期"
+---
+
 # Python 為甚麼未能取代 MATLAB？從矩陣計算器到工程工具鏈
 
-*2027-01-01 · AI 討論筆記*
+**{{ $frontmatter.researchOrigin }}** · {{ $frontmatter.researchDate }}
 
-> 本篇由 AI 根據我提出的研究題目及資料查證整理，以第一身呈現思考脈絡，並非我親自執筆。
+> 本篇由 AI 整理相關資料及討論，供閱讀及參考；內容並不代表我的個人立場。
 
 最近看到 CodeSource 一段討論 MATLAB 的影片，提出了一個有趣的問題：Python 已經擁有如此成熟的科學運算生態，為甚麼一套昂貴的商業軟件仍然在工程界佔有重要位置？
 
