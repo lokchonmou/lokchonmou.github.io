@@ -29,3 +29,4 @@
 [Introduction | Robot manipulators, mobile robots, DOF and workspace](./robot-manipulators-introduction.md)
 
 8. [Robot Arm Kinematics | Planar FK and IK](./planar-arm-kinematics.md)
+9. [3D Forward Kinematics and DH Parameters](./spatial-arm-kinematics.md)

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 50 490 249" role="img">
+  <style>
+    svg{--paper:#f8fafc;--ink:#263649;--x:#b42323;--y:#137843;--z:#1b54bb}
+    @media(prefers-color-scheme:dark){svg{--paper:#1b1d22;--ink:#e2e8f0;--x:#ff8581;--y:#73dc9a;--z:#8ab7ff}}
+    text{font:600 17px system-ui,sans-serif;paint-order:stroke;stroke:var(--paper);stroke-width:4;stroke-linejoin:round}
+    path{fill:none;stroke-linecap:round}
+  </style>
+  <rect x="1" y="51" width="488" height="247" rx="12" fill="var(--paper)"/>
+  <defs>
+    <marker id="x-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><polygon points="0 0 8 4 0 8" fill="var(--x)"/></marker>
+    <marker id="y-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><polygon points="0 0 8 4 0 8" fill="var(--y)"/></marker>
+    <marker id="z-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><polygon points="0 0 8 4 0 8" fill="var(--z)"/></marker>
+  </defs>
+  <circle cx="142.00" cy="260.00" r="3.8" fill="var(--ink)"/>
+  <circle cx="142.00" cy="158.42" r="3.8" fill="var(--ink)"/>
+  <circle cx="324.28" cy="224.25" r="3.8" fill="var(--ink)"/>
+  <path d="M 142.00 260.00 L 142.00 158.42" stroke="var(--z)" stroke-width="2.5" stroke-dasharray="5 5"/>
+  <path d="M 142.00 158.42 L 324.28 224.25" stroke="var(--x)" stroke-width="2.5" stroke-dasharray="5 5"/>
+  <path d="M 324.28 224.25 L 283.61 290.05" stroke="var(--z)" stroke-width="2" stroke-dasharray="4 5"/>
+  <path d="M 324.28 224.25 L 377.79 137.67" stroke="var(--z)" stroke-width="2" marker-end="url(#z-arrow)"/>
+  <path d="M 142.00 260.00 L 188.70 285.79" stroke="var(--x)" stroke-width="2" marker-end="url(#x-arrow)"/>
+  <text x="196.70" y="285.79" fill="var(--x)">xᵢ₋₁</text>
+  <path d="M 142.00 260.00 L 192.32 237.22" stroke="var(--y)" stroke-width="2" marker-end="url(#y-arrow)"/>
+  <text x="198.32" y="232.22" fill="var(--y)">yᵢ₋₁</text>
+  <path d="M 324.28 224.25 L 380.68 244.62" stroke="var(--x)" stroke-width="2" marker-end="url(#x-arrow)"/>
+  <text x="388.68" y="247.62" fill="var(--x)">xᵢ</text>
+  <path d="M 324.28 224.25 L 345.34 259.61" stroke="var(--y)" stroke-width="2" marker-end="url(#y-arrow)"/>
+  <text x="353.34" y="273.61" fill="var(--y)">yᵢ</text>
+  <path d="M 142.00 158.42 L 142.00 103.21" stroke="var(--z)" stroke-width="2" marker-end="url(#z-arrow)"/>
+  <text x="89.00" y="103.21" fill="var(--z)">zᵢ₋₁</text>
+  <text x="386.79" y="135.67" fill="var(--z)">zᵢ</text>
+  <text x="81.00" y="273.00" fill="var(--ink)">Oᵢ₋₁</text>
+  <text x="333.28" y="211.25" fill="var(--ink)">Oᵢ</text>
+  <text x="119.00" y="215.24" fill="var(--z)">dᵢ</text>
+  <text x="225.04" y="178.22" fill="var(--x)">aᵢ</text>
+</svg>

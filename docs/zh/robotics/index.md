@@ -29,3 +29,4 @@
 [導章｜機械臂、關節、自由度及工作空間](./robot-manipulators-introduction.md)
 
 8. [機械臂運動學｜平面 FK／IK](./planar-arm-kinematics.md)
+9. [三維正向運動學與 DH 參數](./spatial-arm-kinematics.md)
