@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Position and direction in 2D</title>
+<style>
+:root{font:15px system-ui,sans-serif;color-scheme:light;--plot:#f8fafc}
+:root.dark{color-scheme:dark;--plot:#1b1d22}
+body{margin:0 auto;padding:1rem;max-width:850px}
+h1{font-size:1.45rem} h2{font-size:1rem}
+nav{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}
+button{padding:.4rem .65rem;border:1px solid GrayText;border-radius:.4rem;font:inherit}
+button[aria-pressed=true]{font-weight:bold;border-color:Highlight}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+canvas{display:block;width:100%;height:clamp(185px,40vw,330px);background:var(--plot);border-radius:.5rem}
+output{display:block;font:1rem ui-monospace,monospace;padding:.55rem 0}
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<nav id="controls"></nav>
+<main>
+  <section><h2 id="point-heading"></h2><canvas id="point" role="img"></canvas><output id="point-value"></output></section>
+  <section><h2 id="direction-heading"></h2><canvas id="direction" role="img"></canvas><output id="direction-value"></output></section>
+</main>
+<p id="explanation" role="status"></p>
+<small id="legend"></small>
+<script type="module">
+const zh=new URLSearchParams(location.search).get('lang')==='zh'
+const tr=(en,chinese)=>zh?chinese:en
+const get=id=>document.getElementById(id)
+document.documentElement.lang=zh?'zh-Hant':'en'
+document.title=get('title').textContent=tr('Position and direction in 2D','位置同方向有咩分別？')
+get('intro').textContent=tr('Both start with (1, 0) in the camera frame. Watch what happens when we rotate the components and then apply the camera offset.',
+  '位置同方向喺相機座標都由 (1, 0) 開始。睇吓先旋轉，再計相機原點嘅偏移，兩邊會有咩分別。')
+get('point-heading').textContent=tr('Block position · ends in 1','積木位置 · 最後一格係 1')
+get('direction-heading').textContent=tr('Forward direction · ends in 0','向前方向 · 最後一格係 0')
+get('legend').textContent=tr('Dashed marks show the start of the current step. The arrow is anchored at the origin so we can compare its components.',
+  '虛線標示嗰一步嘅起點。方向箭嘴畫喺原點，方便對照佢嘅分量。')
+
+const scheme=matchMedia('(prefers-color-scheme: dark)')
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let parentRoot
+try {if(parent!==window) parentRoot=parent.document.documentElement} catch {}
+const dark=()=>parentRoot?parentRoot.classList.contains('dark'):scheme.matches
+const diagrams=['point','direction'].map(name=>({name,canvas:get(name),output:get(name+'-value')}))
+const messages=[
+  tr('Start: the dot sits one unit to the right. The arrow points one unit to the right.','開始：粒點喺右邊一格，箭嘴亦向右指一格。'),
+  tr('Rotate: both become (0, 1). The dot is one unit above the origin. The arrow points up.','旋轉：兩邊都變成 (0, 1)。粒點喺原點上面一格，箭嘴向上指。'),
+  tr('Translate: the dot moves right 2 and up 1 because the offset is multiplied by 1. The arrow stays pointing up because its offset is multiplied by 0.',
+    '平移：位置用 1 乘偏移量，所以粒點向右兩格、向上一格。方向用 0 乘偏移量，箭嘴仍然向上指一格。')
+]
+let progress=0
+let request=0
+
+function button(caption,action) {
+  const element=document.createElement('button')
+  element.type='button'
+  element.textContent=caption
+  element.addEventListener('click',action)
+  get('controls').append(element)
+  return element
+}
+
+button(tr('Play both steps','播放兩步'),()=>animate(0,2))
+const rotate=button(tr('Rotate 90°','旋轉 90°'),()=>animate(0,1))
+const translate=button(tr('Translate (2, 1)','平移 (2, 1)'),()=>animate(1,2))
+const reset=button(tr('Reset','重設'),()=>show(0))
+const steps=[reset,rotate,translate]
+
+function show(stage) {
+  cancelAnimationFrame(request)
+  progress=stage
+  render()
+  get('explanation').textContent=messages[stage]
+  steps.forEach((element,i)=>element.setAttribute('aria-pressed',String(i===stage)))
+}
+
+function animate(from,to) {
+  show(from)
+  if(reducedMotion.matches) {
+    show(to)
+    return
+  }
+  steps.forEach(element=>element.setAttribute('aria-pressed','false'))
+  let start
+  function tick(now) {
+    start??=now
+    const elapsed=(now-start)/1000
+    const step=to-from===2
+      ? Math.min(elapsed/1.25,1)+Math.max(0,(elapsed-1.85)/1.25)
+      : elapsed/1.25
+    if(from+step>=to) {
+      show(to)
+      return
+    }
+    progress=from+step
+    const explanation=get('explanation')
+    const message=messages[Math.floor(progress)]
+    if(explanation.textContent!==message) explanation.textContent=message
+    render()
+    request=requestAnimationFrame(tick)
+  }
+  request=requestAnimationFrame(tick)
+}
+
+function draw(canvas,x,y,point) {
+  const {clientWidth:width,clientHeight:height}=canvas
+  if(!width||!height) return
+  const ratio=Math.min(devicePixelRatio,2)
+  const physicalWidth=Math.round(width*ratio)
+  const physicalHeight=Math.round(height*ratio)
+  if(canvas.width!==physicalWidth||canvas.height!==physicalHeight) {
+    canvas.width=physicalWidth
+    canvas.height=physicalHeight
+  }
+  const ctx=canvas.getContext('2d')
+  const unit=Math.min(width/5.1,height/4.3)
+  const ox=width/2-unit,oy=height/2+unit*.7
+  const ink=dark()?'#e6edf8':'#334155'
+  const grid=dark()?'#444c59':'#d7dfe9'
+  const color=point?(dark()?'#ffbd80':'#aa4c18'):(dark()?'#85c4ff':'#205bb0')
+  ctx.setTransform(ratio,0,0,ratio,0,0)
+  ctx.clearRect(0,0,width,height)
+
+  function line(ax,ay,bx,by,stroke,width) {
+    ctx.beginPath()
+    ctx.moveTo(ox+ax*unit,oy-ay*unit)
+    ctx.lineTo(ox+bx*unit,oy-by*unit)
+    ctx.strokeStyle=stroke
+    ctx.lineWidth=width
+    ctx.stroke()
+  }
+
+  function label(text,x,y) {
+    ctx.fillStyle=ink
+    ctx.font='13px system-ui'
+    ctx.fillText(text,ox+x*unit+4,oy-y*unit-4)
+  }
+
+  for(let i=-1;i<=3;i++) {
+    line(i,-1,i,2.9,grid,1)
+    line(-1,i,3.25,i,grid,1)
+  }
+  line(-1,0,3.25,0,ink,1.3)
+  line(0,-1,0,2.9,ink,1.3)
+  label('x',3.15,0)
+  label('y',0,2.8)
+  label('O',0,0)
+  for(const i of [1,2]) {
+    label(i,i,-.39)
+    label(i,-.4,i)
+  }
+
+  if(progress>0&&(point||progress<=1)) {
+    const translating=progress>1
+    ctx.setLineDash([5,4])
+    if(point) line(translating?0:1,translating?1:0,x,y,color,1.4)
+    else line(0,0,1,0,color,1.4)
+    ctx.setLineDash([])
+  }
+
+  ctx.fillStyle=color
+  if(point) {
+    ctx.beginPath()
+    ctx.arc(ox+x*unit,oy-y*unit,6,0,Math.PI*2)
+    ctx.fill()
+    return
+  }
+
+  line(0,0,x,y,color,3)
+  const theta=Math.atan2(y,x)
+  const dx=.24*Math.cos(theta),dy=.24*Math.sin(theta)
+  const sx=.13*Math.sin(theta),sy=-.13*Math.cos(theta)
+  ctx.beginPath()
+  ctx.moveTo(ox+x*unit,oy-y*unit)
+  ctx.lineTo(ox+(x-dx+sx)*unit,oy-(y-dy+sy)*unit)
+  ctx.lineTo(ox+(x-dx-sx)*unit,oy-(y-dy-sy)*unit)
+  ctx.closePath()
+  ctx.fill()
+}
+
+function render() {
+  document.documentElement.classList.toggle('dark',dark())
+  const theta=Math.min(progress,1)*Math.PI/2
+  const travel=Math.max(progress-1,0)
+  const format=value=>Math.abs(value)<.005?'0':String(Number(value.toFixed(2)))
+  for(const {name,canvas,output} of diagrams) {
+    const point=name==='point'
+    const x=Math.cos(theta)+(point?2*travel:0)
+    const y=Math.sin(theta)+(point?travel:0)
+    draw(canvas,x,y,point)
+    output.value='['+format(x)+', '+format(y)+', '+Number(point)+']'
+    canvas.setAttribute('aria-label',get(name+'-heading').textContent+' '+output.value)
+  }
+}
+
+show(0)
+const resize=new ResizeObserver(render)
+for(const {canvas} of diagrams) resize.observe(canvas)
+if(parentRoot) new MutationObserver(render).observe(parentRoot,{attributeFilter:['class']})
+else scheme.addEventListener('change',render)
+</script>
+</body>
+</html>

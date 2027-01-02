@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D forward kinematics</title>
+<style>
+:root{color-scheme:light;--plot:#f8fafc;color:#172336;font:14px system-ui,sans-serif}
+:root.dark{color-scheme:dark;--plot:#1b1d22;color:#f2f5fa}
+body{margin:0;padding:.5rem}button,select,input{font:inherit}button,select{padding:.24rem .45rem}
+nav,.controls,.joints,.matrices{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem;margin:.4rem 0}
+canvas{display:block;width:100%;height:clamp(260px,48vw,380px);background:var(--plot);border-radius:.45rem;border:1px solid #8798ac;touch-action:none;box-sizing:border-box}
+button[aria-pressed=true]{outline:2px solid #4381bd}
+.joints>div{display:grid;grid-template-columns:6rem 6rem 4.5rem;align-items:center;gap:.25rem}\n.joints input{min-width:0}
+#jointInput{width:min(100%,23rem)}
+#jointEntry[hidden]{display:none}
+.matrices{gap:.5rem 1.2rem;align-items:flex-start}.matrices pre{margin:.2rem 0;font:12px/1.4 ui-monospace,monospace}
+p{margin:.4rem 0}output{font-variant-numeric:tabular-nums}
+</style>
+<nav id="views"></nav>
+<canvas id="plot"></canvas>
+<p id="hint"></p>
+<div class="controls">
+  <button id="prev"></button><button id="next"></button><button id="play"></button>
+  <button id="reset"></button><label><input id="shell" type="checkbox"> <span id="shellText"></span></label>
+  <a id="download" download></a><span id="meshStatus" role="status"></span>
+</div>
+<div class="controls"><label for="row" id="rowLabel"></label><select id="row"></select><output id="step"></output></div>
+<div class="joints" id="joints"></div>
+<form class="controls" id="jointEntry" hidden>
+  <label for="jointInput" id="jointInputLabel"></label>
+  <input type="text" id="jointInput" required autocomplete="off" placeholder="0, 0, 0, 0, 0, 0">
+  <button id="applyJoints" type="submit"></button>
+</form>
+<div class="controls">
+  <label><input id="jointFrames" type="checkbox" checked> <span id="jointFramesText"></span></label>
+  <label><input id="tcpAnswers" type="checkbox" aria-controls="matrices"> <span id="tcpAnswersText"></span></label>
+</div>
+<div id="matrices" class="matrices"></div>
+<script type="module" src="./lab.js"></script>
+</html>

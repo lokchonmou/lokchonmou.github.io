@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot base and camera frames</title>
+<style>
+:root{font:14px system-ui,sans-serif;color-scheme:light;--plot:#f8fafc}
+:root.dark{color-scheme:dark;--plot:#1b1d22}
+body{margin:0}
+canvas{display:block;margin:auto;width:min(100%,560px);height:270px;background:var(--plot);border-radius:.5rem}
+p{margin:.45rem 0;text-align:center}
+.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+.comparison canvas{width:100%}
+
+</style>
+</head>
+<body>
+<div id="panels"><canvas role="img"></canvas></div>
+<p></p>
+<script type="module">
+const params=new URLSearchParams(location.search)
+const zh=params.get('lang')==='zh'
+const showBlockFrame=params.get('frames')==='abc'
+const showInverse=params.get('frames')==='inverse'
+const showTagView=params.get('frames')==='tag-view'
+const showGripperView=params.get('frames')==='gripper-view'
+const showPhysical=params.get('diagram')!=='only'&&(showBlockFrame||showInverse||params.get('frames')==='ab')
+const showTag=showBlockFrame||showInverse
+const canvas=document.querySelector('canvas')
+const ctx=canvas.getContext('2d')
+document.documentElement.lang=zh?'zh-Hant':'en'
+canvas.setAttribute('aria-label',zh
+  ?'相機原點喺底座座標 (2,1)，相機嘅 x 軸向上指住積木，積木喺底座座標 (2,2)。'
+  :'The camera origin is at (2,1) in the base frame. Its x axis points up to the block at (2,2).')
+document.querySelector('p').textContent=zh?'A：底座座標系。B：相機座標系。每格一米。':'A: base frame. B: camera frame. Each square is one metre.'
+if(showBlockFrame){
+  canvas.setAttribute('aria-label',zh
+    ?'A 喺底座原點，B 喺 (2,1)，C 喺積木 (2,2)。B 嘅 x 軸向上、y 軸向左。C 嘅 x 軸指左上，y 軸指左下。'
+    :'A is the base at the origin, B is the camera at (2,1), and C is the block at (2,2). B has x up and y left. C has x towards the upper left at 135 degrees and y towards the lower left.')
+  document.querySelector('p').textContent=zh
+    ?'A：底座。B：相機。C：積木。每架車嘅 +x 都係前方。C 嘅 x 軸由 A 嘅 x 軸逆時針轉 135°。'
+    :'A: base. B: camera. C: block. Each vehicle faces along its +x axis. The x axis of C is at 135° in A.'
+}
+if(showInverse){
+  canvas.setAttribute('aria-label',zh
+    ?'AprilTag 原點 C 喺底座座標 (2,2)，夾爪尖端喺 (3,2)。虛線由 C 向右指去夾爪尖端，夾爪座標嘅 x 軸向右、y 軸向上。'
+    :'The AprilTag origin C is at (2,2) on the base grid. The gripper tip is at (3,2). A dashed arrow points right from C to the tip. The gripper axes at the tip point right for x and up for y.')
+  document.querySelector('p').textContent=zh
+    ?'虛線係沿底座軸量度嘅位移。尖端嘅平面 xG 沿工具 zT，yG 沿工具 yT；工具 xT 指入紙面。'
+    :'The dashed arrow is the offset in base axes. At the tip, the planar frame has xG along tool zT and yG along tool yT. Tool xT points into the page.'
+}
+if(showTagView){
+  canvas.setAttribute('aria-label',zh
+    ?'以 C 為原點。A 原點喺 (0, 2√2)，佢嘅 x 軸向左下，y 軸向右下。夾爪 G 喺 C 左下方。'
+    :'View from C. The origin of A is at (0, 2√2), with its x axis down-left and y axis down-right. Gripper G is below and left of C.')
+  document.querySelector('p').textContent=zh
+    ?'以 C 為原點，將上一幅圖順時針轉 135°。A 嘅原點同兩條軸而家用 C 座標表示。'
+    :'The previous frame diagram is turned 135° clockwise about C. The origin and axes of A are now shown in C coordinates.'
+}
+if(showGripperView){
+  canvas.setAttribute('aria-label',zh
+    ?'以夾爪 G 為原點，積木 C 喺 (−1,0)，底座 A 喺 (−3,−2)。'
+    :'View from the gripper G. The block C is at (−1,0) and the base A is at (−3,−2).')
+  document.querySelector('p').textContent=zh
+    ?'用夾爪 G 嘅座標睇同一個場景，虛線由夾爪沿住負 x 指去積木。'
+    :'The same scene in gripper coordinates. The dashed arrow goes from G towards the block along negative x.'
+}
+const physical=document.createElement('canvas')
+const tag=new Image()
+if(showPhysical){
+  const panels=document.querySelector('#panels')
+  panels.classList.add('comparison')
+  physical.setAttribute('role','img')
+  physical.setAttribute('aria-label',showBlockFrame
+    ? (zh
+      ?'實物俯視示意：A 係參考小車嘅車身。第二架小車上嘅相機 B 望住放喺工作面嘅積木同 AprilTag。'
+      :'Physical setup from above: A is the reference vehicle chassis. Camera B on a second vehicle looks at the AprilTag on the block on the work surface.')
+    : (zh
+      ?'實物俯視示意：A 係參考小車嘅車身，相機 B 裝喺第二架小車，望住放喺工作面嘅積木。'
+      :'Physical setup from above: A is the reference vehicle chassis. Camera B sits on a second vehicle and looks at the block on a third vehicle.'))
+  if(showInverse){
+    physical.setAttribute('aria-label',zh
+      ?'實物俯視圖。第二架小車嘅相機 B 望向工作面上積木嘅 AprilTag。第三架小車嘅夾爪尖端喺標記右邊，底座方格上係 (3,2)。平面 G 座標嘅 x 軸向右、y 軸向上。工具 z 軸向右、y 軸向上、x 軸指入紙面。'
+      :'Physical setup from above. Camera B on the second vehicle looks at the AprilTag on the block. The third vehicle’s gripper tip is to the right of the marker, at (3,2) on the base grid. The planar G frame points right and up. The tool z axis points right, y up, and x into the page.')
+  }
+  panels.prepend(physical)
+  if(showTag){
+    tag.addEventListener('load',draw)
+    tag.src='https://raw.githubusercontent.com/AprilRobotics/apriltag-imgs/master/tag36h11/tag36_11_00000.png'
+  }
+}
+const scheme=matchMedia('(prefers-color-scheme: dark)')
+let parentRoot
+try {if(parent!==window) parentRoot=parent.document.documentElement} catch {}
+function draw(){
+  const dark=parentRoot?parentRoot.classList.contains('dark'):scheme.matches
+  document.documentElement.classList.toggle('dark',dark)
+  const width=canvas.clientWidth,height=canvas.clientHeight
+  const ratio=Math.min(devicePixelRatio,2)
+  canvas.width=Math.round(width*ratio)
+  canvas.height=Math.round(height*ratio)
+  ctx.setTransform(ratio,0,0,ratio,0,0)
+  const step=Math.min(showTagView||showGripperView?52:70,width/(showInverse?5.8:5))
+  const originX=showGripperView?(width+2*step)/2:showTagView?width/2:(width-(showInverse?4:3)*step)/2
+  const originY=showGripperView?height*.28:height-(showTagView?70:49)
+  const grid=dark?'#444c59':'#d3dce8'
+  const ink=dark?'#eaf1ff':'#26344b'
+  const red=dark?'#ff929c':'#b83e4b'
+  const green=dark?'#7cdeb1':'#167957'
+  const block=dark?'#ffca92':'#a65013'
+  const x=value=>originX+step*value
+  const y=value=>originY-step*value
+  function line(x1,y1,x2,y2,color,lineWidth){
+    ctx.strokeStyle=color
+    ctx.lineWidth=lineWidth
+    ctx.beginPath()
+    ctx.moveTo(x(x1),y(y1))
+    ctx.lineTo(x(x2),y(y2))
+    ctx.stroke()
+  }
+  function label(text,x1,y1,color=ink){
+    ctx.fillStyle=color
+    ctx.font='600 14px system-ui'
+    ctx.fillText(text,x(x1),y(y1))
+  }
+  function arrow(x1,y1,x2,y2,color){
+    line(x1,y1,x2,y2,color,2.5)
+    const angle=Math.atan2(y(y2)-y(y1),x(x2)-x(x1))
+    ctx.fillStyle=color
+    ctx.beginPath()
+    ctx.moveTo(x(x2),y(y2))
+    for(const spread of [-.48,.48]) ctx.lineTo(x(x2)-10*Math.cos(angle+spread),y(y2)-10*Math.sin(angle+spread))
+    ctx.closePath()
+    ctx.fill()
+  }
+  if(showGripperView){
+    const blue=dark?'#8ebcff':'#205bb0'
+    for(let i=-3;i<=1;i++){
+      line(i,-2.6,i,.95,grid,1)
+      if(i>=-2) line(-3.5,i,1.1,i,grid,1)
+    }
+    arrow(0,0,.90,0,red)
+    arrow(0,0,0,.78,green)
+    label('xG = zT',.91,0,red)
+    label('yG = yT',.09,.8,green)
+    arrow(-3,-2,-2.48,-2,red)
+    arrow(-3,-2,-3,-1.44,green)
+    label('xA',-2.45,-2,red)
+    label('yA',-3.33,-1.38,green)
+    arrow(-1,0,-1.46,.46,red)
+    arrow(-1,0,-1.46,-.46,green)
+    label('xC',-1.79,.52,red)
+    label('yC',-1.79,-.54,green)
+    ctx.setLineDash([5,4])
+    arrow(0,0,-1,0,blue)
+    ctx.setLineDash([])
+    dot(0,0,blue)
+    dot(-1,0,block)
+    dot(-3,-2,ink)
+    label('G (0, 0)',.09,-.31,blue)
+    label('C (−1, 0)',-1.45,-.83,block)
+    label('A (−3, −2)',-3.1,-2.33,ink)
+    return
+  }
+  if(showTagView){
+    const k=Math.SQRT1_2
+    const baseY=2*Math.SQRT2
+    const blue=dark?'#8ebcff':'#205bb0'
+    for(let i=-2;i<=3;i++){
+      line(-2,i,2,i,grid,1)
+      if(i<=2) line(i,-1.15,i,3.4,grid,1)
+    }
+    function frame(px,py,name,length){
+      arrow(px,py,px-k*length,py-k*length,red)
+      arrow(px,py,px+k*length,py-k*length,green)
+      label('x'+name,px-k*length-.48,py-k*length,red)
+      label('y'+name,px+k*length+.09,py-k*length,green)
+    }
+    arrow(0,0,1.95,0,red)
+    arrow(0,0,0,3.4,green)
+    label('xC',2.02,-.07,red)
+    label('yC',.10,3.38,green)
+    frame(0,baseY,'A',.92)
+    ctx.setLineDash([5,4])
+    arrow(0,0,-k,-k,blue)
+    ctx.setLineDash([])
+    frame(-k,-k,'G',.62)
+    dot(0,0,block)
+    dot(0,baseY,ink)
+    dot(-k,-k,blue)
+    label('C (0, 0)',.12,.29,block)
+    label('A (0, 2√2)',.13,baseY+.13,ink)
+    label(zh?'夾爪 G':'Gripper G',-k+.18,-k-.25,blue)
+    return
+  }
+  for(let i=0;i<=3;i++){
+    line(i,0,i,3,grid,1)
+    line(0,i,3,i,grid,1)
+  }
+  arrow(0,0,3.18,0,red)
+  arrow(0,0,0,3.05,green)
+  label('xA',3.2,-.06,red)
+  label('yA',.08,3.02,green)
+  if(!showInverse){
+    arrow(2,1,2,showBlockFrame?1.72:1.88,red)
+    arrow(2,1,1.1,1,green)
+    label('xB',2.12,1.67,red)
+    label('yB',1.08,1.15,green)
+    dot(2,1,ink)
+    label('B (2, 1)',2.12,.86)
+  }
+  if(showBlockFrame||showInverse){
+    arrow(2,2,1.38,2.62,red)
+    arrow(2,2,1.38,1.38,green)
+    label('xC',1.04,2.67,red)
+    label('yC',1.12,1.25,green)
+    label('135°',1.75,2.86,ink)
+  }
+  if(showPhysical) label(zh?'座標系':'Frames',1.75,3.32,ink)
+
+  function dot(a,b,color){
+    ctx.fillStyle=color
+    ctx.beginPath()
+    ctx.arc(x(a),y(b),5,0,2*Math.PI)
+    ctx.fill()
+  }
+  dot(0,0,ink)
+  dot(2,2,block)
+  label('A (0, 0)',0,-.3)
+  if(showInverse){
+    const offset=dark?'#8ebcff':'#205bb0'
+    ctx.setLineDash([5,4])
+    arrow(2,2,3,2,offset)
+    ctx.setLineDash([])
+    arrow(3,2,3.67,2,red)
+    arrow(3,2,3,2.67,green)
+    dot(3,2,offset)
+    label('xG = zT',3.7,1.94,red)
+    label('yG = yT',3.08,2.68,green)
+    label('C (2, 2)',1.66,1.67,block)
+    ctx.textAlign='right'
+    label(zh?'夾爪 G (3, 2)':'Gripper G (3, 2)',3.95,.64,offset)
+    ctx.textAlign='start'
+  } else {
+    label((showBlockFrame?'C':zh?'積木':'Block')+' (2, 2)',2.13,2.14,block)
+  }
+  if(showPhysical) drawPhysical(dark,ratio,ink)
+}
+
+function drawPhysical(dark,ratio,ink){
+  const {clientWidth:w,clientHeight:h}=physical
+  physical.width=Math.round(w*ratio)
+  physical.height=Math.round(h*ratio)
+  const c=physical.getContext('2d')
+  c.setTransform(ratio,0,0,ratio,0,0)
+  const cx=w*(showInverse?.47:.65), fy=90, cameraY=209
+  const baseX=w*.16, baseY=223
+  const blockSize=Math.min(50,w*.27)
+  c.fillStyle=ink
+  c.font='600 14px system-ui'
+  c.textAlign='center'
+  c.fillText(zh?'實物俯視示意':'Physical setup',cx,25)
+
+  c.strokeStyle=dark?'#8ebcff':'#2463bd'
+  c.fillStyle=c.strokeStyle
+  c.lineWidth=2
+  c.setLineDash([5,4])
+  c.beginPath()
+  c.moveTo(cx,cameraY-21)
+  c.lineTo(cx,fy+34)
+  c.stroke()
+  c.setLineDash([])
+  c.beginPath()
+  c.moveTo(cx,fy+31)
+  c.lineTo(cx-5,fy+41)
+  c.lineTo(cx+5,fy+41)
+  c.closePath()
+  c.fill()
+
+  const chassis=dark?'#59738e':'#adc0d2'
+  drawVehicle(c,baseX,baseY,42,31,chassis,ink,0)
+  drawVehicle(c,cx,cameraY+14,45,37,chassis,ink,-Math.PI/2)
+  if(showInverse) drawVehicle(c,w*.75,fy+62,40,30,chassis,ink,0)
+  c.fillStyle=ink
+  c.font='600 12px system-ui'
+  c.fillText(zh?'底座 A':'Base A',baseX,baseY+30)
+  c.font='600 14px system-ui'
+
+  c.fillStyle=dark?'#bfcbdc':'#526179'
+  c.fillRect(cx-15,cameraY-12,30,20)
+  c.fillStyle=dark?'#8ebcff':'#2463bd'
+  c.fillRect(cx-9,cameraY-19,18,9)
+
+  c.save()
+  c.translate(cx,fy)
+  if(showTag) c.rotate(-3*Math.PI/4)
+  c.fillStyle=dark?'#b77945':'#d7945b'
+  c.fillRect(-blockSize/2,-blockSize/2,blockSize,blockSize)
+  if(showTag){
+    const tagSize=blockSize*.73
+    c.fillStyle='white'
+    c.fillRect(-tagSize/2,-tagSize/2,tagSize,tagSize)
+    if(tag.complete&&tag.naturalWidth){
+      c.imageSmoothingEnabled=false
+      c.drawImage(tag,-tagSize/2,-tagSize/2,tagSize,tagSize)
+    }
+    c.strokeStyle=ink
+    c.lineWidth=4
+    for(const sign of showInverse?[]:[-1,1]){
+      const x=sign*(blockSize/2+7)
+      c.beginPath()
+      c.moveTo(x,-blockSize*.25)
+      c.lineTo(x,blockSize*.25)
+      c.stroke()
+    }
+  }
+  c.restore()
+
+  c.fillStyle=ink
+  c.fillText(showTag?'AprilTag C':zh?'積木':'Block',cx,48)
+  if(showInverse){
+    const tipX=w*.75
+    const jaw=dark?'#a8b9ce':'#475569'
+    const marker=dark?'#8ebcff':'#205bb0'
+    c.strokeStyle=jaw
+    c.lineWidth=4
+    c.lineJoin='round'
+    c.beginPath()
+    c.moveTo(tipX-17,fy+59)
+    c.lineTo(tipX-17,fy-9)
+    c.lineTo(tipX,fy-9)
+    c.moveTo(tipX-17,fy+9)
+    c.lineTo(tipX,fy+9)
+    c.stroke()
+    c.fillStyle=marker
+    c.beginPath()
+    c.arc(tipX,fy,4,0,2*Math.PI)
+    c.fill()
+    function gripperAxis(dx,dy,color,label){
+      const endX=tipX+dx,endY=fy+dy
+      const angle=Math.atan2(dy,dx)
+      c.strokeStyle=color
+      c.fillStyle=color
+      c.lineWidth=1.8
+      c.beginPath()
+      c.moveTo(tipX,fy)
+      c.lineTo(endX,endY)
+      c.stroke()
+      c.beginPath()
+      c.moveTo(endX,endY)
+      for(const spread of [-.48,.48]) c.lineTo(endX-6*Math.cos(angle+spread),endY-6*Math.sin(angle+spread))
+      c.closePath()
+      c.fill()
+      c.font='600 12px system-ui'
+      c.textAlign='left'
+      c.fillText(label,endX+(dx?2:5),endY+(dx?4:0))
+    }
+    gripperAxis(Math.min(18,w*.085),0,dark?'#8ebcff':'#205bb0','zT')
+    gripperAxis(0,-26,dark?'#7cdeb1':'#167957','yT')
+    c.strokeStyle=dark?'#ff929c':'#b83e4b'
+    c.lineWidth=1.5
+    c.beginPath()
+    c.arc(tipX,fy,4,0,2*Math.PI)
+    c.moveTo(tipX-2.5,fy-2.5); c.lineTo(tipX+2.5,fy+2.5)
+    c.moveTo(tipX-2.5,fy+2.5); c.lineTo(tipX+2.5,fy-2.5)
+    c.stroke()
+    c.fillStyle=marker
+    c.font='600 12px system-ui'
+    c.textAlign='right'
+    c.fillText(zh?'夾爪 G':'Gripper G',w-4,fy+95)
+    c.textAlign='center'
+    c.font='600 14px system-ui'
+    c.fillStyle=ink
+  }
+  c.fillText(zh?'相機視線':'Camera sightline',cx,174)
+  c.fillText(zh?'相機 B':'Camera B',cx,266)
+}
+
+function drawVehicle(c,x,y,width,height,body,ink,heading=0){
+  c.save()
+  c.translate(x,y)
+  c.rotate(heading)
+  c.fillStyle=ink
+  for(const side of [-1,1]){
+    for(const axle of [-1,1]){
+      c.beginPath()
+      c.roundRect(axle*width*.29-7,side*height*.5-4,14,8,3)
+      c.fill()
+    }
+  }
+  c.beginPath()
+  c.roundRect(-width/2,-height/2,width,height,7)
+  c.fillStyle=body
+  c.fill()
+  c.strokeStyle=ink
+  c.lineWidth=1
+  c.stroke()
+  c.strokeRect(-width*.32,-height*.29,width*.57,height*.58)
+  c.fillStyle=ink
+  c.beginPath()
+  c.arc(0,0,2.5,0,2*Math.PI)
+  c.fill()
+  c.fillStyle='#dbfaec'
+  c.fillRect(width*.36,-height*.28,4,4)
+  c.fillRect(width*.36,height*.28-4,4,4)
+  c.restore()
+}
+
+const resizeObserver=new ResizeObserver(draw)
+resizeObserver.observe(canvas)
+if(showPhysical) resizeObserver.observe(physical)
+if(parentRoot) new MutationObserver(draw).observe(parentRoot,{attributeFilter:['class']})
+else scheme.addEventListener('change',draw)
+draw()
+</script>
+</body>
+</html>

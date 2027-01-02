@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planar robot arm</title>
+<style>
+:root{font:15px system-ui,sans-serif;color-scheme:light;--plot:#f8fafc}
+:root.dark{color-scheme:dark;--plot:#1b1d22}
+body{margin:0;padding:.45rem} nav,.fields{display:flex;flex-wrap:wrap;gap:.45rem .75rem;margin:.35rem 0}
+button,input{font:inherit} button{padding:.3rem .6rem;border:1px solid GrayText;border-radius:.4rem}
+button[aria-pressed=true]{font-weight:bold;border-color:Highlight}
+label{display:flex;align-items:center;gap:.3rem} input[type=range]{width:7rem} input[type=number]{width:4rem}
+canvas{display:block;width:100%;height:clamp(265px,47vw,390px);background:var(--plot);border-radius:.5rem;touch-action:none}
+p{margin:.35rem 0} output{display:block;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<nav></nav>
+<div id="fk" class="fields"></div><div id="ik" class="fields"></div>
+<canvas role="img"></canvas>
+<output id="position"></output>
+<div id="solutions"></div>
+<p id="hint"></p>
+<script type="module">
+const params=new URLSearchParams(location.search)
+const zh=params.get('lang')==='zh'
+const tr=(en,ch)=>zh?ch:en
+const get=id=>document.getElementById(id)
+const canvas=document.querySelector('canvas')
+const ctx=canvas.getContext('2d')
+const L1=2,L2=1,rad=Math.PI/180
+let mode=params.get('mode')==='ik'?'ik':'fk'
+let q=[90,-90],target=[1,2],step=2
+let animation=null,request=0
+let parentRoot
+try{if(window!==parent)parentRoot=parent.document.documentElement}catch{}
+const scheme=matchMedia('(prefers-color-scheme: dark)')
+const dark=()=>parentRoot?parentRoot.classList.contains('dark'):scheme.matches
+document.documentElement.lang=zh?'zh-Hant':'en'
+document.title=tr('Planar robot arm','平面兩節機械臂')
+
+function input(group,name,type,min,max,increment,value,change){
+  const label=document.createElement('label')
+  label.append(name+' ')
+  const el=document.createElement('input')
+  Object.assign(el,{type,min,max,step:increment,value})
+  el.addEventListener('input',()=>{stopAnimation();if(el.value!=='')change(Number(el.value));render()})
+  if(type==='number') el.addEventListener('change',()=>{
+    el.value=Math.max(min,Math.min(max,Number(el.value)||0))
+    change(Number(el.value))
+    render()
+  })
+  label.append(el)
+  if(type==='range'){
+    const readout=document.createElement('span')
+    readout.textContent=value+'°'
+    el.addEventListener('input',()=>{readout.textContent=el.value+'°'})
+    label.append(readout)
+  }
+  get(group).append(label)
+  return el
+}
+const jointInputs=[
+  input('fk',tr('Shoulder q₁','肩關節 q₁'),'range',-180,180,1,90,x=>q[0]=x),
+  input('fk',tr('Elbow q₂','手肘關節 q₂'),'range',-180,180,1,-90,x=>q[1]=x)
+]
+const targetFields=['x','y'].map((name,i)=>input('ik',name,'number',-3.5,3.5,.05,target[i],v=>target[i]=v))
+function button(parent,label,action){
+  const el=document.createElement('button')
+  el.type='button';el.textContent=label;el.addEventListener('click',action);parent.append(el);return el
+}
+const nav=document.querySelector('nav')
+const tabs=['fk','ik'].map((key,i)=>button(nav,['FK','IK'][i],()=>{stopAnimation();mode=key;render()}))
+const steps=[tr('First link','第一節'),tr('Both links','兩節')].map((label,i)=>button(get('fk'),label,()=>{stopAnimation();step=i+1;render()}))
+button(get('fk'),tr('Zero both angles','兩角歸零'),()=>{
+  step=2
+  for(const el of jointInputs){
+    el.value='0'
+    el.dispatchEvent(new Event('input'))
+  }
+})
+
+
+function stopAnimation(){
+  cancelAnimationFrame(request)
+  animation=null
+}
+button(get('fk'),tr('Play X then R','播放 X 再 R'),()=>{
+  stopAnimation()
+  animation={phase:0,fraction:0,links:step}
+  render()
+  let start
+  function tick(now){
+    start??=now
+    const elapsed=(now-start)/1100
+    const phase=Math.floor(elapsed)
+    if(phase>=animation.links*2){
+      stopAnimation()
+      render()
+      return
+    }
+    animation.phase=phase
+    animation.fraction=Math.min(1,(elapsed-phase)/.8)
+    render()
+    request=requestAnimationFrame(tick)
+  }
+  request=requestAnimationFrame(tick)
+})
+
+function forward(a,b){
+  const q1=a*rad,angle=(a+b)*rad
+  const elbow=[L1*Math.cos(q1),L1*Math.sin(q1)]
+  const end=[elbow[0]+L2*Math.cos(angle),elbow[1]+L2*Math.sin(angle)]
+  return {elbow,end,angle}
+}
+function solve([x,y]){
+  const d=Math.hypot(x,y)
+  if(d<Math.abs(L1-L2)-1e-8||d>L1+L2+1e-8)return []
+  const angle=Math.acos(Math.max(-1,Math.min(1,(d*d-L1*L1-L2*L2)/(2*L1*L2))))
+  const branches=Math.abs(Math.sin(angle))<1e-7?[angle]:[angle,-angle]
+  return branches.map(b=>[(Math.atan2(y,x)-Math.atan2(L2*Math.sin(b),L1+L2*Math.cos(b)))/rad,b/rad])
+}
+const fmt=n=>Math.abs(n)<.005?'0':Number(n.toFixed(2)).toString()
+const point=p=>'('+p.map(fmt).join(', ')+')'
+function geometry(){
+  const w=canvas.clientWidth,h=canvas.clientHeight
+  return {w,h,cx:w/2,cy:h/2,u:Math.min(w,h)/7.35}
+}
+function render(){
+  const fk=mode==='fk'
+  document.documentElement.classList.toggle('dark',dark())
+  get('fk').style.display=fk?'flex':'none'
+  get('ik').style.display=fk?'none':'flex'
+  canvas.style.cursor=fk?'default':'crosshair'
+  tabs.forEach((el,i)=>el.setAttribute('aria-pressed',String(fk===(i===0))))
+  steps.forEach((el,i)=>el.setAttribute('aria-pressed',String(step===i+1)))
+  get('hint').textContent=fk
+    ?tr('Change a joint angle. Use First link to see the elbow alone. Positive turns are anticlockwise.','改關節角度。撳「第一節」只睇手肘位置。正角係逆時針。')
+    :tr('Drag the target or enter x and y. The two colours show the two elbow configurations.','拖動目標，或者輸入 x 同 y。兩種顏色代表兩個手肘姿勢。')
+  const {w,h,cx,cy,u}=geometry()
+  const ratio=Math.min(devicePixelRatio,2)
+  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)
+  ctx.setTransform(ratio,0,0,ratio,0,0)
+  const ink=dark()?'#e6edf8':'#26344b', grid=dark()?'#48505e':'#d4deea'
+  const red=dark()?'#ff929c':'#b83e4b', green=dark()?'#7cdeb1':'#167957', zBlue=dark()?'#85b7ff':'#2463bd'
+  const blue=dark()?'#83bfff':'#235fb3', orange=dark()?'#ffc487':'#a54f14'
+  const pixel=([x,y])=>[cx-y*u,cy-x*u]
+  function line(a,b,color,width=1){
+    ctx.beginPath();ctx.moveTo(...pixel(a));ctx.lineTo(...pixel(b));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
+  }
+  function dot(p,color,r){
+    ctx.beginPath();ctx.arc(...pixel(p),r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill()
+  }
+  function ring(p,r,color){
+    ctx.beginPath();ctx.arc(...pixel(p),r*u,0,2*Math.PI);ctx.strokeStyle=color;ctx.lineWidth=1;ctx.stroke()
+  }
+  function label(text,p,dx=6,dy=-7,color=ink){
+    const [x,y]=pixel(p);ctx.fillStyle=color;ctx.font='600 13px system-ui';ctx.fillText(text,x+dx,y+dy)
+  }
+  for(let i=-3;i<=3;i++){
+    line([i,-3.5],[i,3.5],grid)
+    line([-3.5,i],[3.5,i],grid)
+  }
+  function frame(origin,angle,name,length=.43){
+    const [x,y]=origin
+    for(const [axis,heading,color] of [['x',angle,red],['y',angle+Math.PI/2,green]]){
+      const end=[x+length*Math.cos(heading),y+length*Math.sin(heading)]
+      line(origin,end,color,2)
+      const [px,py]=pixel(end)
+      ctx.beginPath();ctx.moveTo(px,py)
+      for(const side of [-1,1])ctx.lineTo(px+6*Math.sin(heading+side*.48),py+6*Math.cos(heading+side*.48))
+      ctx.closePath();ctx.fillStyle=color;ctx.fill()
+      label(axis+name,end,5,-4,color)
+    }
+    ring(origin,5/u,zBlue)
+    dot(origin,zBlue,2)
+  }
+  line([-3.5,0],[3.5,0],grid)
+  line([0,-3.5],[0,3.5],grid)
+  label('A',[0,0],8,15)
+  function arm(a,b,color,showTool,elbowLabel){
+    const {elbow,end,angle}=forward(a,b)
+    line([0,0],elbow,color,5);dot(elbow,color,4)
+    label(elbowLabel,elbow,7,-8,color)
+    if(showTool){
+      line(elbow,end,color,5)
+      dot(end,color,4)
+      const tip=[end[0]+.28*Math.cos(angle),end[1]+.28*Math.sin(angle)]
+      line(end,tip,color,2)
+      const [x,y]=pixel(tip)
+      ctx.beginPath();ctx.moveTo(x,y)
+      for(const sign of [-1,1])ctx.lineTo(x+7*Math.sin(angle+sign*.48),y+7*Math.cos(angle+sign*.48))
+      ctx.closePath();ctx.fillStyle=color;ctx.fill()
+    }
+    return showTool?end:elbow
+  }
+  const solutions=get('solutions')
+  solutions.replaceChildren()
+  if(fk&&animation){
+    const second=animation.phase>=2
+    const turning=animation.phase%2===1
+    const origin=second?forward(q[0],0).elbow:[0,0]
+    const parentAngle=second?q[0]*rad:0
+    const length=second?L2:L1
+    const localAngle=q[second?1:0]*rad
+    const angle=parentAngle+(turning?localAngle*animation.fraction:0)
+    const travel=length*(turning?1:animation.fraction)
+    const end=[origin[0]+travel*Math.cos(angle),origin[1]+travel*Math.sin(angle)]
+    if(second){
+      line([0,0],origin,blue,5)
+      frame(origin,parentAngle,'B')
+    }
+    const reference=[origin[0]+length*Math.cos(parentAngle),origin[1]+length*Math.sin(parentAngle)]
+    ctx.setLineDash([4,4])
+    line(origin,reference,ink)
+    ctx.setLineDash([])
+    line(origin,end,blue,5)
+    frame(end,angle,second?'T':'B')
+    const index=second?'₂':'₁'
+    const operation=turning?'R(q'+index+')':'X(L'+index+')'
+    const wording=turning?tr('Rotate the offset and frame about the joint','將位移同座標軸繞關節轉'):tr('Translate along the parent frame’s +x','沿上一套座標嘅 +x 平移')
+    get('position').textContent=operation+' · '+wording+' · '+point(end)
+  }else if(fk){
+    const end=arm(...q,blue,step===2,'B')
+    const pose=forward(...q)
+    frame(pose.elbow,q[0]*rad,'B')
+    if(step===2){
+      frame(end,pose.angle,'T')
+      label('T',end,7,16)
+    }
+    get('position').textContent=(step===2?'T':'B')+' = '+point(end)+' · '+tr('heading','朝向')+' '+fmt(step===2?q[0]+q[1]:q[0])+'°'
+  }else{
+    ctx.setLineDash([4,4]);ring([0,0],L1,grid);ring(target,L2,grid);ctx.setLineDash([])
+    const poses=solve(target)
+    poses.forEach((pose,i)=>{
+      const color=i===0?blue:orange
+      const armPose=forward(...pose)
+      arm(...pose,color,true,'B'+(i+1))
+      frame(armPose.elbow,pose[0]*rad,'B'+(i+1),.35)
+      const row=document.createElement('p')
+      row.style.color=color
+      row.textContent='B'+(i+1)+' · q₁ = '+fmt(pose[0])+'° · q₂ = '+fmt(pose[1])+'°'
+      solutions.append(row)
+    })
+    dot(target,ink,6);label('T',target)
+    get('position').textContent=tr('Target ','目標 ')+point(target)+' · '+(poses.length===2?tr('Two solutions','兩個解'):poses.length===1?tr('One solution at the boundary','邊界上只有一個解'):tr('Out of reach','超出可達範圍'))
+  }
+  frame([0,0],0,'A')
+  get('hint').textContent+=' '+tr('Axes: red x, green y, blue dot +z towards you.','座標軸：紅 x、綠 y，藍點 +z 向住你。')
+  canvas.setAttribute('aria-label',get('position').textContent)
+}
+function drag(event){
+  const rect=canvas.getBoundingClientRect()
+  const {cx,cy,u}=geometry()
+  const clamp=v=>Math.max(-3.5,Math.min(3.5,Math.round(v*20)/20))
+  target=[clamp((cy-event.clientY+rect.top)/u),clamp((cx-event.clientX+rect.left)/u)]
+  targetFields.forEach((el,i)=>el.value=target[i])
+  render()
+}
+canvas.addEventListener('pointerdown',event=>{if(mode==='ik'){canvas.setPointerCapture(event.pointerId);drag(event)}})
+canvas.addEventListener('pointermove',event=>{if(mode==='ik'&&canvas.hasPointerCapture(event.pointerId))drag(event)})
+new ResizeObserver(render).observe(canvas)
+// Fit the embedded diagram to its controls, plot and current solution count.
+if(window.frameElement){
+  const fit=()=>{
+    const height=Math.ceil(document.body.getBoundingClientRect().height)+1
+    window.frameElement.style.height=height+'px'
+  }
+  new ResizeObserver(fit).observe(document.body)
+  fit()
+}
+
+if(parentRoot)new MutationObserver(render).observe(parentRoot,{attributeFilter:['class']})
+else scheme.addEventListener('change',render)
+render()
+</script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cobot workcell</title>
+<style>
+:root{color-scheme:light;--plot:#f8fafc;font:14px system-ui,sans-serif}
+:root.dark{color-scheme:dark;--plot:#1b1d22}
+body{margin:0;padding:.45rem}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-bottom:.45rem}
+button{font:inherit;padding:.25rem .55rem;border:1px solid GrayText;border-radius:.4rem}
+button[aria-pressed=true]{font-weight:700;border-color:Highlight}
+#plot{position:relative;height:clamp(275px,52vw,390px);background:var(--plot);border:1px solid GrayText;border-radius:.5rem;overflow:hidden;touch-action:none}
+canvas{display:block}
+.label{position:absolute;pointer-events:none;white-space:nowrap;background:var(--plot);font-weight:700;padding:0 .18rem;transform:translate(-50%,-50%)}
+p{margin:.4rem 0}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<nav aria-label="View controls"></nav>
+<div id="plot" role="img"></div>
+<p id="legend"></p>
+<p id="status" role="status"></p>
+<script type="module">
+const params=new URLSearchParams(location.search)
+const zh=params.get('lang')==='zh'
+const viewMode=params.get('frames')
+const baseAndCamera=viewMode==='ab'
+const blockPose=viewMode==='abc'
+const inverse=viewMode==='inverse'
+const tagView=viewMode==='tag-view'
+const gripperView=viewMode==='gripper-view'
+const showCamera=!inverse&&!tagView&&!gripperView
+const showGripper=!baseAndCamera&&!blockPose
+const tr=(en,chinese)=>zh?chinese:en
+const plot=document.querySelector('#plot')
+const nav=document.querySelector('nav')
+const status=document.querySelector('#status')
+document.documentElement.lang=zh?'zh-Hant':'en'
+document.title=tr('Cobot workcell','協作機械人小車場景')
+nav.setAttribute('aria-label',tr('View controls','視角控制'))
+plot.setAttribute('aria-label',tr(
+  'Three wheeled cobots and a separate AprilTag block. The XY grid marks the projection of frames A, B, C and G.',
+  '三架協作機械人小車同一粒獨立嘅 AprilTag 積木。XY 方格標出 A、B、C、G 投影落地面嘅位置。'
+))
+const frameKey=baseAndCamera
+  ? tr('A: base. B: camera. The orange block rests on the work surface.','A：底座。B：相機。橙色積木放喺工作面。')
+  : showCamera
+    ? tr('A: base. B: camera. C: AprilTag.', 'A：底座。B：相機。C：AprilTag.')+
+      (showGripper?tr(' G: planar frame at the gripper tip.',' G：夾爪尖端嘅平面座標系。'):'')
+    : tr('A: base. C: AprilTag. G: planar frame at the gripper tip.', 'A：底座。C：AprilTag。G：夾爪尖端嘅平面座標系。')
+const viewNote=gripperView
+  ? tr('The scene is expressed in gripper coordinates. The block is at (−1, 0).','場景用夾爪座標表示。積木喺 (−1, 0)。')
+  : tagView
+  ? tr('The scene is expressed in C coordinates.','場景用 C 座標表示。')
+  : showCamera
+    ? tr('Dashed line: camera sightline.','虛線係相機視線。')
+    : tr('Dashed line: offset from C to G.','虛線係由 C 指去 G 嘅位移。')
+document.querySelector('#legend').textContent=frameKey+' '+viewNote+(showGripper?tr(' At G, xG = zT, yG = yT and zG = −xT.',' 喺 G，xG = zT、yG = yT、zG = −xT。'):'')+' '+tr(
+  'Scroll to zoom. Switch to Perspective to orbit.',
+  '用滑鼠滾輪縮放。切去透視可以拖動轉視角。'
+)
+status.textContent=tr('Loading 3D view…','載入三維圖…')
+let parentRoot
+try {if(parent!==window) parentRoot=parent.document.documentElement} catch {}
+const scheme=matchMedia('(prefers-color-scheme: dark)')
+const dark=()=>parentRoot?parentRoot.classList.contains('dark'):scheme.matches
+document.documentElement.classList.toggle('dark',dark())
+
+try {
+  const [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')])
+  const vec=(x,y,z)=>new THREE.Vector3(x,y,z)
+  const scene=new THREE.Scene()
+  scene.background=new THREE.Color()
+  const workcell=new THREE.Group()
+  scene.add(workcell)
+  const renderer=new THREE.WebGLRenderer({antialias:true})
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+  plot.append(renderer.domElement)
+  scene.add(new THREE.HemisphereLight(0xffffff,0x596d85,2.3))
+  const light=new THREE.DirectionalLight(0xffffff,2)
+  light.position.set(-2,-3,7)
+  scene.add(light)
+  const grid=new THREE.GridHelper(8,16,0x8798ac,0x8798ac)
+  grid.rotation.x=Math.PI/2
+  grid.position.set(gripperView?-1.5:tagView?0:1.5,gripperView?-1:1,-.025)
+  grid.material.transparent=true
+  grid.material.opacity=.34
+  scene.add(grid)
+
+  function box(parent,size,position,color) {
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),new THREE.MeshStandardMaterial({color,roughness:.7}))
+    mesh.position.set(...position)
+    parent.add(mesh)
+    return mesh
+  }
+
+  function vehicle(x,y,heading,color) {
+    const group=new THREE.Group()
+    group.position.set(x,y,0)
+    group.rotation.z=heading
+    workcell.add(group)
+    box(group,[.83,.60,.15],[0,0,.17],color)
+    box(group,[.55,.44,.065],[-.07,0,.275],0x334155)
+    for(const longitudinal of [-.25,.25]) {
+      for(const lateral of [-.34,.34]) {
+        const tire=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.105,20),
+          new THREE.MeshStandardMaterial({color:0x202834}))
+        tire.position.set(longitudinal,lateral,.13)
+        group.add(tire)
+        box(group,[.055,.017,.052],[longitudinal,lateral*1.17,.13],0x9aa8b7)
+      }
+    }
+    for(const lateral of [-.18,.18]) box(group,[.035,.09,.046],[.43,lateral,.21],0xb9f6e2)
+    return group
+  }
+
+  const A=vec(0,0,.32), B=vec(2,1,.60), C=vec(2,2,.37), G=vec(3,2,.42)
+  vehicle(0,0,0,0x4b8b96)
+  const cameraVehicle=vehicle(2,.67,Math.PI/2,0x5379ae)
+  box(cameraVehicle,[.19,.19,.25],[.14,0,.40],0x354459)
+  box(cameraVehicle,[.24,.31,.17],[.29,0,.59],0x26384a)
+  box(cameraVehicle,[.055,.14,.11],[.43,0,.60],0x447bb5)
+
+  cameraVehicle.visible=showCamera
+  const gripperVehicle=vehicle(G.x,G.y-.74,0,0x4e8a78)
+  gripperVehicle.visible=showGripper
+  box(gripperVehicle,[.12,.70,.10],[-.24,.36,.39],0x334155)
+  box(gripperVehicle,[.10,.33,.10],[-.20,.74,.41],0x8190a0)
+  for(const lateral of [-.13,.13]) box(gripperVehicle,[.20,.052,.075],[-.10,.74+lateral,.42],0x283747)
+
+  const block=new THREE.Group()
+  block.position.set(C.x,C.y,0)
+  block.rotation.z=3*Math.PI/4
+  workcell.add(block)
+  box(block,[.51,.51,.35],[0,0,.175],0xc48040)
+  const marker=new THREE.Mesh(new THREE.PlaneGeometry(.36,.36),new THREE.MeshBasicMaterial({color:0xf9fafb}))
+  marker.position.z=.352
+  block.add(marker)
+  marker.visible=!baseAndCamera
+  new THREE.TextureLoader().load(
+    'https://raw.githubusercontent.com/AprilRobotics/apriltag-imgs/master/tag36h11/tag36_11_00000.png',
+    texture=>{
+      texture.magFilter=THREE.NearestFilter
+      texture.minFilter=THREE.NearestFilter
+      texture.colorSpace=THREE.SRGBColorSpace
+      marker.material.map=texture
+      marker.material.needsUpdate=true
+      render()
+    }
+  )
+  const sight=new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([vec(B.x,B.y+.14,B.z),C]),
+    new THREE.LineDashedMaterial({color:0x4486dd,dashSize:.1,gapSize:.055})
+  )
+  sight.computeLineDistances()
+  workcell.add(sight)
+  sight.visible=showCamera
+  if(inverse||tagView||gripperView){
+    const [start,end]=gripperView?[G,C]:[C,G]
+    const direction=vec(end.x-start.x,end.y-start.y,0)
+    const length=direction.length()
+    const offset=new THREE.ArrowHelper(direction.normalize(),vec(start.x,start.y,.06),length,0x4486dd,.13,.075)
+    offset.line.visible=false
+    const dashed=new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([vec(start.x,start.y,.06),vec(end.x,end.y,.06)]),
+      new THREE.LineDashedMaterial({color:0x4486dd,dashSize:.10,gapSize:.055})
+    )
+    dashed.computeLineDistances()
+    workcell.add(dashed,offset)
+  }
+  if(tagView){
+    workcell.rotation.z=-3*Math.PI/4
+    workcell.position.copy(vec(-C.x,-C.y,0).applyAxisAngle(vec(0,0,1),workcell.rotation.z))
+  }
+
+  if(gripperView) workcell.position.set(-G.x,-G.y,0)
+  const axisLayer=new THREE.Group()
+  workcell.add(axisLayer)
+  const captions=[]
+  const arrows=[]
+  function caption(text,position,axis=null,topOffset=[0,0]) {
+    const element=document.createElement('span')
+    element.className='label'
+    element.textContent=text
+    plot.append(element)
+    captions.push({element,position,axis,topOffset})
+  }
+
+  const headings=[
+    [A,0,'A',gripperView?'(−3, −2)':tagView?'(0, 2√2)':'(0, 0)',true],
+    [B,Math.PI/2,'B','(2, 1)',showCamera],
+    [C,3*Math.PI/4,baseAndCamera?tr('Block','積木'):'C',gripperView?'(−1, 0)':tagView?'(0, 0)':'(2, 2)',true],
+    [G,0,'G',gripperView?'(0, 0)':tagView?'':'(3, 2)',showGripper]
+  ]
+  const up=vec(0,0,1)
+  for(const [origin,heading,name,coordinates,visible] of headings) {
+    if(!visible) continue
+    let topOffset=[0,-35]
+    if(origin===A) topOffset=tagView?[47,-9]:[0,29]
+    if(origin===B) topOffset=[44,0]
+    if(origin===C&&tagView) topOffset=[42,-21]
+    if(origin===G) topOffset=tagView?[5,-28]:[42,11]
+    caption((viewMode&&coordinates?name+' '+coordinates:name),origin.clone().add(vec(0,0,.70)),null,topOffset)
+    if(baseAndCamera&&origin===C) continue
+    const axes=[vec(1,0,0),vec(0,1,0),vec(0,0,name==='G'?-1:1)]
+    axes.forEach((axis,i)=>{
+      axis.applyAxisAngle(up,heading)
+      const arrow=new THREE.ArrowHelper(axis,origin,.36,0xffffff,.095,.055)
+      axisLayer.add(arrow)
+      const colourIndex=name==='G'?[2,1,0][i]:i
+      arrows.push({arrow,i:colourIndex})
+      caption(name==='G'?['xG / zT','yG / yT','xT'][i]:['x','y','z'][i]+name,origin.clone().addScaledVector(axis,.42),colourIndex)
+    })
+    const footprint=new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([origin,vec(origin.x,origin.y,.015)]),
+      new THREE.LineDashedMaterial({color:0x8090a5,dashSize:.065,gapSize:.055})
+    )
+    footprint.computeLineDistances()
+    axisLayer.add(footprint)
+  }
+
+  const centre=gripperView?vec(-1.45,-.75,.15):tagView?vec(0,1,.15):vec(1.55,1.2,.15)
+  const perspective=new THREE.PerspectiveCamera(42,1,.1,60)
+  const orthographic=new THREE.OrthographicCamera(-3,3,3,-3,.1,60)
+  const views=[
+    [tr('Perspective','透視'),vec(2.45,-4.45,4.5),up],
+    [tr('Front','正視'),vec(0,-9.2,0),up],
+    [tr('Side','側視'),vec(7.45,0,0),up],
+    [tr('Top','俯視'),vec(0,0,8.85),vec(0,1,0)]
+  ]
+  let activeView=3
+  let camera=perspective
+  let controls
+  let axesVisible=true
+
+  function render() {
+    renderer.render(scene,camera)
+    for(const {element,position,axis,topOffset} of captions) {
+      const projected=workcell.localToWorld(position.clone()).project(camera)
+      element.hidden=axis!==null&&(!axesVisible||(activeView===3&&axis===2))
+      const [offsetX,offsetY]=activeView===3?topOffset:[0,0]
+      const x=(projected.x+1)*plot.clientWidth/2+offsetX
+      const y=(1-projected.y)*plot.clientHeight/2+offsetY
+      element.style.left=x+'px'
+      element.style.top=y+'px'
+    }
+  }
+
+  function resize() {
+    const {clientWidth:width,clientHeight:height}=plot
+    if(!width||!height) return
+    const aspect=width/height
+    perspective.aspect=aspect
+    const half=Math.max(2.25,2.75/aspect)
+    orthographic.left=-half*aspect
+    orthographic.right=half*aspect
+    orthographic.top=half
+    orthographic.bottom=-half
+    perspective.updateProjectionMatrix()
+    orthographic.updateProjectionMatrix()
+    renderer.setSize(width,height)
+    render()
+  }
+
+  function button(label,action) {
+    const element=document.createElement('button')
+    element.type='button'
+    element.textContent=label
+    element.addEventListener('click',action)
+    nav.append(element)
+    return element
+  }
+  const viewButtons=views.map(([label],i)=>button(label,()=>setView(i)))
+  const axesButton=button(tr('Axes','座標軸'),()=>{
+    axesVisible=!axesVisible
+    axisLayer.visible=axesVisible
+    axesButton.setAttribute('aria-pressed',String(axesVisible))
+    render()
+  })
+  axesButton.setAttribute('aria-pressed','true')
+
+  function setView(i) {
+    controls?.dispose()
+    activeView=i
+    const [,position,cameraUp]=views[i]
+    camera=i===0?perspective:orthographic
+    camera.position.copy(centre).add(position)
+    camera.up.copy(cameraUp)
+    controls=new OrbitControls(camera,renderer.domElement)
+    controls.target.copy(centre)
+    controls.enablePan=false
+    controls.enableRotate=i===0
+    controls.minDistance=3
+    controls.maxDistance=15
+    controls.minZoom=.65
+    controls.maxZoom=2.7
+    controls.update()
+    controls.addEventListener('change',render)
+    viewButtons.forEach((element,index)=>element.setAttribute('aria-pressed',String(index===i)))
+    resize()
+  }
+
+  function applyPalette() {
+    const night=dark()
+    document.documentElement.classList.toggle('dark',night)
+    scene.background.set(night?0x1b1d22:0xf8fafc)
+    const palette=night?[0xff929c,0x7cdeb1,0x85b7ff]:[0xb83e4b,0x167957,0x2463bd]
+    for(const {arrow,i} of arrows) arrow.setColor(new THREE.Color(palette[i]))
+    for(const {element,axis} of captions) if(axis!==null) element.style.color='#'+palette[axis].toString(16)
+    render()
+  }
+
+  setView(3)
+  applyPalette()
+  new ResizeObserver(resize).observe(plot)
+  if(parentRoot) new MutationObserver(applyPalette).observe(parentRoot,{attributeFilter:['class']})
+  else scheme.addEventListener('change',applyPalette)
+  status.textContent=''
+} catch(error) {
+  console.error(error)
+  status.textContent=tr('The 3D view could not load. The 2D diagrams below show the same setup.','未能載入三維圖，可以睇下面同一個場景嘅 2D 圖。')
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cobot workcell</title>
+<style>
+:root{color-scheme:light;--plot:#f8fafc;font:14px system-ui,sans-serif}
+:root.dark{color-scheme:dark;--plot:#1b1d22}
+body{margin:0;padding:.45rem}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-bottom:.45rem}
+button{font:inherit;padding:.25rem .55rem;border:1px solid GrayText;border-radius:.4rem}
+button[aria-pressed=true]{font-weight:700;border-color:Highlight}
+#plot{position:relative;height:clamp(275px,52vw,390px);background:var(--plot);border:1px solid GrayText;border-radius:.5rem;overflow:hidden;touch-action:none}
+canvas{display:block}
+.label{position:absolute;pointer-events:none;white-space:nowrap;background:var(--plot);font-weight:700;padding:0 .18rem;transform:translate(-50%,-50%)}
+p{margin:.4rem 0}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<nav aria-label="View controls"></nav>
+<div id="plot" role="img"></div>
+<p id="legend"></p>
+<p id="status" role="status"></p>
+<script type="module">
+const params=new URLSearchParams(location.search)
+const zh=params.get('lang')==='zh'
+const practice=params.get('view')==='practice'
+const tr=(en,chinese)=>zh?chinese:en
+const plot=document.querySelector('#plot')
+const nav=document.querySelector('nav')
+const status=document.querySelector('#status')
+document.documentElement.lang=zh?'zh-Hant':'en'
+document.title=tr('Cobot workcell','協作機械人小車場景')
+nav.setAttribute('aria-label',tr('View controls','視角控制'))
+plot.setAttribute('aria-label',tr('Overhead camera, mobile camera, AprilTag and robot arm TCP at different heights','頂置相機、流動相機、AprilTag 同機械臂 TCP 位於唔同高度'))
+document.querySelector('#legend').textContent=tr(
+ 'G: global frame. B: camera, z = 1 m. C: tag, z = 1.5 m. T: TCP, z = 2 m. Dashed guides meet the floor. Scroll to zoom.',
+ 'G：全場座標。B：相機，高 1 米。C：標記，高 1.5 米。T：TCP，高 2 米。虛線投影到地面。滾動滑鼠滾輪縮放。'
+)
+if(practice){
+  const description=tr('G: global frame. B: mobile camera. T: TCP. D: second AprilTag. Switch to Side to compare their heights.','G：全場座標。B：小車相機。T：工具中心點。D：第二個 AprilTag。切去側視比較高度。')
+  plot.setAttribute('aria-label',description)
+  document.querySelector('#legend').textContent=description
+}
+status.textContent=tr('Loading 3D view…','載入三維圖…')
+let parentRoot
+try {if(parent!==window) parentRoot=parent.document.documentElement} catch {}
+const scheme=matchMedia('(prefers-color-scheme: dark)')
+const dark=()=>parentRoot?parentRoot.classList.contains('dark'):scheme.matches
+document.documentElement.classList.toggle('dark',dark())
+
+try {
+  const [THREE,{OrbitControls}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')])
+  const vec=(x,y,z)=>new THREE.Vector3(x,y,z)
+  const scene=new THREE.Scene()
+  scene.background=new THREE.Color()
+  const workcell=new THREE.Group()
+  scene.add(workcell)
+  const renderer=new THREE.WebGLRenderer({antialias:true})
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+  plot.append(renderer.domElement)
+  scene.add(new THREE.HemisphereLight(0xffffff,0x596d85,2.3))
+  const light=new THREE.DirectionalLight(0xffffff,2)
+  light.position.set(-2,-3,7)
+  scene.add(light)
+  const grid=new THREE.GridHelper(8,16,0x8798ac,0x8798ac)
+  grid.rotation.x=Math.PI/2
+  grid.position.set(1.5,1,-.025)
+  grid.material.transparent=true
+  grid.material.opacity=.34
+  scene.add(grid)
+
+  function box(parent,size,position,color) {
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(...size),new THREE.MeshStandardMaterial({color,roughness:.7}))
+    mesh.position.set(...position)
+    parent.add(mesh)
+    return mesh
+  }
+
+  function vehicle(x,y,heading,color) {
+    const group=new THREE.Group()
+    group.position.set(x,y,0)
+    group.rotation.z=heading
+    workcell.add(group)
+    box(group,[.83,.60,.15],[0,0,.17],color)
+    box(group,[.55,.44,.065],[-.07,0,.275],0x334155)
+    for(const longitudinal of [-.25,.25]) {
+      for(const lateral of [-.34,.34]) {
+        const tire=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.105,20),
+          new THREE.MeshStandardMaterial({color:0x202834}))
+        tire.position.set(longitudinal,lateral,.13)
+        group.add(tire)
+        box(group,[.055,.017,.052],[longitudinal,lateral*1.17,.13],0x9aa8b7)
+      }
+    }
+    for(const lateral of [-.18,.18]) box(group,[.035,.09,.046],[.43,lateral,.21],0xb9f6e2)
+    return group
+  }
+
+  const G=vec(0,0,0), B=vec(2,1,1), C=vec(2,2,practice?1:1.5), T=vec(3,2,2)
+  vehicle(.65,.25,Math.PI,0x4b8b96)
+  const cameraVehicle=vehicle(2,.67,Math.PI/2,0x5379ae)
+  box(cameraVehicle,[.14,.14,.65],[.16,0,.61],0x354459)
+  box(cameraVehicle,[.24,.31,.17],[.28,0,1],0x26384a)
+  box(cameraVehicle,[.04,.14,.11],[.40,0,1],0x447bb5)
+
+  const overhead=box(workcell,[.36,.30,.18],[.15,2.85,3.25],0x26384a)
+  box(overhead,[.12,.12,.06],[0,0,-.11],0x447bb5)
+  box(workcell,[.08,.08,3.2],[-.38,2.85,1.6],0x76889b)
+  box(workcell,[.55,.08,.08],[-.12,2.85,3.25],0x76889b)
+
+  box(workcell,[.52,.52,C.z-.30],[C.x,C.y,(C.z-.30)/2],0x9aa8b7)
+  box(workcell,[.48,.45,.48],[C.x,C.y+.23,C.z],0xc48040)
+  const marker=new THREE.Mesh(new THREE.PlaneGeometry(.33,.33),new THREE.MeshBasicMaterial({color:0xf9fafb,side:THREE.DoubleSide}))
+  marker.position.copy(C)
+  marker.position.y-=.003
+  marker.rotation.x=Math.PI/2
+  workcell.add(marker)
+
+  box(workcell,[.58,.58,.18],[3.65,2.85,.09],0x4e8a78)
+  function armLink(from,to){
+    const delta=to.clone().sub(from)
+    const mesh=box(workcell,[.14,.14,delta.length()],from.clone().lerp(to,.5).toArray(),0x4e8a78)
+    mesh.quaternion.setFromUnitVectors(vec(0,0,1),delta.normalize())
+  }
+  const joints=[vec(3.65,2.85,.18),vec(3.65,2.85,1.25),vec(3.15,2.35,2.48),vec(3,2,2.19)]
+  for(let i=1;i<joints.length;i++) armLink(joints[i-1],joints[i])
+  box(workcell,[.28,.16,.11],[3,2,2.15],0x334155)
+  for(const offset of [-.10,.10]) box(workcell,[.05,.09,.16],[3+offset,2,2.08],0x334155)
+
+  new THREE.TextureLoader().load(
+    'https://raw.githubusercontent.com/AprilRobotics/apriltag-imgs/master/tag36h11/tag36_11_00000.png',
+    texture=>{
+      texture.magFilter=THREE.NearestFilter
+      texture.minFilter=THREE.NearestFilter
+      texture.colorSpace=THREE.SRGBColorSpace
+      marker.material.map=texture
+      marker.material.needsUpdate=true
+      render()
+    }
+  )
+  const sight=new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([B,C]),
+    new THREE.LineDashedMaterial({color:0x4486dd,dashSize:.10,gapSize:.055})
+  )
+  sight.computeLineDistances()
+  workcell.add(sight)
+  const axisLayer=new THREE.Group()
+  workcell.add(axisLayer)
+  const captions=[]
+  const originByAxis=new Map()
+  const arrows=[]
+  function caption(text,position,axis=null,topOffset=[0,0]) {
+    const element=document.createElement('span')
+    element.className='label'
+    element.textContent=text
+    plot.append(element)
+    captions.push({element,position,axis,topOffset})
+    return element
+  }
+
+  const up=vec(0,0,1)
+  const headings=[
+    [G,'G',[[1,0,0],[0,1,0],[0,0,1]],[0,28]],
+    [B,'B',[[0,1,0],[-1,0,0],[0,0,1]],[-20,27]],
+    [C,practice?'D':'C',practice?[[0,1,0],[-1,0,0],[0,0,1]]:[[0,1,0],[0,0,1],[1,0,0]],[-23,-20]],
+    [T,'T',[[0,1,0],[1,0,0],[0,0,-1]],[23,14]]
+  ]
+  if(!practice) caption(tr('Overhead camera','頂置相機'),vec(.15,2.85,3.55))
+  for(const [origin,name,directions,topOffset] of headings){
+    caption(name,origin.clone().add(vec(0,0,.13)),null,topOffset)
+    const axes=directions.map(values=>vec(...values))
+    axes.forEach((axis,i)=>{
+
+      const arrow=new THREE.ArrowHelper(axis,origin,.36,0xffffff,.095,.055)
+      axisLayer.add(arrow)
+      arrows.push({arrow,i})
+      originByAxis.set(caption(['x','y','z'][i]+name,origin.clone().addScaledVector(axis,.42),i),origin)
+    })
+    const footprint=new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([origin,vec(origin.x,origin.y,.015)]),
+      new THREE.LineDashedMaterial({color:0x8090a5,dashSize:.065,gapSize:.055})
+    )
+    footprint.computeLineDistances()
+    axisLayer.add(footprint)
+  }
+
+  const centre=vec(1.6,1.45,1.36)
+  const perspective=new THREE.PerspectiveCamera(42,1,.1,60)
+  const orthographic=new THREE.OrthographicCamera(-3,3,3,-3,.1,60)
+  const views=[
+    [tr('Perspective','透視'),vec(2.45,-4.45,4.5),up],
+    [tr('Front','正視'),vec(0,-9.2,0),up],
+    [tr('Side','側視'),vec(7.45,0,0),up],
+    [tr('Top','俯視'),vec(0,0,8.85),vec(0,1,0)]
+  ]
+  let activeView=3
+  let camera=perspective
+  let controls
+  let axesVisible=true
+
+  function render() {
+    renderer.render(scene,camera)
+    for(const {element,position,axis,topOffset} of captions) {
+      const projected=workcell.localToWorld(position.clone()).project(camera)
+      element.hidden=axis!==null&&(!axesVisible||(activeView===3&&Math.hypot(position.x-originByAxis.get(element).x,position.y-originByAxis.get(element).y)<.001))
+      const [offsetX,offsetY]=activeView===3?topOffset:[0,0]
+      const x=(projected.x+1)*plot.clientWidth/2+offsetX
+      const y=(1-projected.y)*plot.clientHeight/2+offsetY
+      element.style.left=x+'px'
+      element.style.top=y+'px'
+    }
+  }
+
+  function resize() {
+    const {clientWidth:width,clientHeight:height}=plot
+    if(!width||!height) return
+    const aspect=width/height
+    perspective.aspect=aspect
+    const half=Math.max(2.25,2.75/aspect)
+    orthographic.left=-half*aspect
+    orthographic.right=half*aspect
+    orthographic.top=half
+    orthographic.bottom=-half
+    perspective.updateProjectionMatrix()
+    orthographic.updateProjectionMatrix()
+    renderer.setSize(width,height)
+    render()
+  }
+
+  function button(label,action) {
+    const element=document.createElement('button')
+    element.type='button'
+    element.textContent=label
+    element.addEventListener('click',action)
+    nav.append(element)
+    return element
+  }
+  const viewButtons=views.map(([label],i)=>button(label,()=>setView(i)))
+  const axesButton=button(tr('Axes','座標軸'),()=>{
+    axesVisible=!axesVisible
+    axisLayer.visible=axesVisible
+    axesButton.setAttribute('aria-pressed',String(axesVisible))
+    render()
+  })
+  axesButton.setAttribute('aria-pressed','true')
+
+  function setView(i) {
+    controls?.dispose()
+    activeView=i
+    const [,position,cameraUp]=views[i]
+    camera=i===0?perspective:orthographic
+    camera.position.copy(centre).add(position)
+    camera.up.copy(cameraUp)
+    controls=new OrbitControls(camera,renderer.domElement)
+    controls.target.copy(centre)
+    controls.enablePan=false
+    controls.enableRotate=i===0
+    controls.minDistance=3
+    controls.maxDistance=15
+    controls.minZoom=.65
+    controls.maxZoom=2.7
+    controls.update()
+    controls.addEventListener('change',render)
+    viewButtons.forEach((element,index)=>element.setAttribute('aria-pressed',String(index===i)))
+    resize()
+  }
+
+  function applyPalette() {
+    const night=dark()
+    document.documentElement.classList.toggle('dark',night)
+    scene.background.set(night?0x1b1d22:0xf8fafc)
+    const palette=night?[0xff929c,0x7cdeb1,0x85b7ff]:[0xb83e4b,0x167957,0x2463bd]
+    for(const {arrow,i} of arrows) arrow.setColor(new THREE.Color(palette[i]))
+    for(const {element,axis} of captions) if(axis!==null) element.style.color='#'+palette[axis].toString(16)
+    render()
+  }
+
+  setView(3)
+  applyPalette()
+  new ResizeObserver(resize).observe(plot)
+  if(parentRoot) new MutationObserver(applyPalette).observe(parentRoot,{attributeFilter:['class']})
+  else scheme.addEventListener('change',applyPalette)
+  status.textContent=''
+} catch(error) {
+  console.error(error)
+  status.textContent=tr('The 3D view could not load. The 2D diagrams below show the same setup.','未能載入三維圖，可以睇下面同一個場景嘅 2D 圖。')
+}
+</script>
+</body>
+</html>

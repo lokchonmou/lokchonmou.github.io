@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotation axis and angle</title>
+<style>
+:root{color-scheme:light dark;font:14px system-ui,sans-serif;--plot:#f8fafc;--purple:#773eb0}
+:root[data-dark]{--plot:#1b1d22;--purple:#d3a3ff}
+body{margin:0;padding:.65rem}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;margin:.25rem 0 .6rem}
+button{font:inherit;border:1px solid GrayText;border-radius:.4rem;padding:.25rem .55rem}
+button[aria-pressed="true"]{font-weight:700;border-color:Highlight}
+#scene{height:clamp(245px,52vw,345px);border:1px solid GrayText;border-radius:.5rem;position:relative;overflow:hidden;background:var(--plot)}
+#scene canvas{display:block;touch-action:none}
+#scene-status,.axis-label{position:absolute;pointer-events:none}
+#scene-status{inset:.7rem}
+.axis-label{color:var(--purple);background:var(--plot);padding:0 .2rem;font-weight:650;white-space:nowrap}
+p{margin:.45rem 0}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div class="controls">
+  <button type="button" id="toggle"></button>
+  <button type="button" id="restart"></button>
+  <button type="button" id="checkpoint"></button>
+  <output id="angle"></output>
+</div>
+<div class="controls">
+  <button type="button" data-view="perspective" aria-pressed="true"></button>
+  <button type="button" data-view="front" aria-pressed="false"></button>
+  <button type="button" data-view="side" aria-pressed="false"></button>
+  <button type="button" data-view="top" aria-pressed="false"></button>
+  <span id="zoom"></span>
+</div>
+<div id="scene" role="img" aria-describedby="legend">
+  <span id="scene-status"></span>
+  <span class="axis-label">(1, 1, 1)</span>
+</div>
+<p id="legend"></p>
+<p id="landmark"></p>
+<script type="module">
+const english = new URLSearchParams(location.search).get('lang') === 'en'
+const tr = (en, zh) => english ? en : zh
+const field = document.querySelector('#scene')
+const status = document.querySelector('#scene-status')
+const toggle = document.querySelector('#toggle')
+const landmark = document.querySelector('#landmark')
+const angle = document.querySelector('#angle')
+const axisLabel = document.querySelector('.axis-label')
+const pauseFrom = 2
+const pauseUntil = 3.4
+const cycle = 7.4
+const degPerSecond = 60
+
+document.documentElement.lang = english ? 'en' : 'zh-Hant'
+document.title = tr('Rotation axis and angle','旋轉軸與角度')
+document.querySelector('#restart').textContent = tr('Restart','重播')
+document.querySelector('#checkpoint').textContent = tr('Show 120°','睇 120°')
+document.querySelector('#zoom').textContent = tr('Scroll over the diagram to zoom','喺圖上滾動滑鼠滾輪縮放')
+document.querySelector('#legend').textContent = tr(
+  'Purple: fixed rotation axis. Dashed: reference axes. Solid: rotating body axes (red x, green y, blue z).',
+  '紫色係固定旋轉軸。虛線係參考軸，實線係轉動中嘅本體軸（紅 x、綠 y、藍 z）。'
+)
+field.setAttribute('aria-label',tr('Body axes rotating around the direction (1, 1, 1)','本體軸繞住方向 (1, 1, 1) 旋轉'))
+const viewNames = {
+  perspective: tr('Perspective','透視'), front: tr('Front','正視'), side: tr('Side','側視'), top: tr('Top','俯視')
+}
+for (const button of document.querySelectorAll('[data-view]')) button.textContent = viewNames[button.dataset.view]
+status.textContent = tr('Loading 3D view…','載入三維圖…')
+axisLabel.hidden = true
+
+const theme = matchMedia('(prefers-color-scheme: dark)')
+let parentRoot
+try { if (parent !== window) parentRoot = parent.document.documentElement } catch {}
+const dark = () => parentRoot ? parentRoot.classList.contains('dark') : theme.matches
+function applyPageTheme() {
+  document.documentElement.toggleAttribute('data-dark',dark())
+  document.documentElement.style.colorScheme = dark() ? 'dark' : 'light'
+}
+applyPageTheme()
+
+try {
+  const [THREE, { OrbitControls }] = await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')])
+  const scene = new THREE.Scene()
+  scene.background = new THREE.Color()
+  const renderer = new THREE.WebGLRenderer({antialias:true})
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+  field.append(renderer.domElement)
+  const vector = (x,y,z) => new THREE.Vector3(x,y,z)
+  const origin = vector(0,0,0)
+  const basis = [vector(1,0,0),vector(0,1,0),vector(0,0,1)]
+  const rotationAxis = vector(1,1,1).normalize()
+  const axisArrow = new THREE.ArrowHelper(rotationAxis,origin,3.35,0x9956d6,.24,.13)
+  scene.add(axisArrow)
+
+  const referenceGrid = new THREE.GridHelper(7,14,0x8697ab,0x8697ab)
+  referenceGrid.rotation.x = Math.PI/2
+  referenceGrid.position.z = -.02
+  referenceGrid.material.transparent = true
+  referenceGrid.material.opacity = .26
+  scene.add(referenceGrid)
+
+  const references = basis.map(direction => {
+    const geometry = new THREE.BufferGeometry().setFromPoints([origin,direction.clone().multiplyScalar(3)])
+    const material = new THREE.LineDashedMaterial({dashSize:.16,gapSize:.12,transparent:true,opacity:.6})
+    const line = new THREE.Line(geometry,material)
+    line.computeLineDistances()
+    scene.add(line)
+    return line
+  })
+  const body = new THREE.Group()
+  const bodyArrows = basis.map(direction => {
+    const arrow = new THREE.ArrowHelper(direction,origin,2.25,0xffffff,.2,.12)
+    body.add(arrow)
+    return arrow
+  })
+  scene.add(body)
+  const labels = ['x','y','z'].map((name,index) => {
+    const label = document.createElement('span')
+    label.className = 'axis-label'
+    label.textContent = name
+    label.dataset.axis = index
+    field.append(label)
+    return label
+  })
+  const originLabel = document.createElement('span')
+  originLabel.className = 'axis-label'
+  originLabel.textContent = 'O'
+  field.append(originLabel)
+  const perspective = new THREE.PerspectiveCamera(40,1,.1,100)
+  const orthographic = new THREE.OrthographicCamera(-4,4,4,-4,.1,100)
+  const views = {
+    perspective:vector(8,-9,7),front:vector(0,-12,0),side:vector(12,0,0),top:vector(0,0,12)
+  }
+  let camera = perspective
+  let controls
+  let elapsed = 0
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches
+  let lastTime = null
+  let lastCheckpoint = false
+
+  function placeLabel(label, position) {
+    const projected = position.clone().project(camera)
+    label.style.left = ((projected.x+1)*field.clientWidth/2+5)+'px'
+    label.style.top = ((1-projected.y)*field.clientHeight/2-14)+'px'
+  }
+  function render() {
+    renderer.render(scene,camera)
+    placeLabel(axisLabel,rotationAxis.clone().multiplyScalar(3.35))
+    placeLabel(originLabel,origin)
+    labels.forEach((label,i) => placeLabel(label,basis[i].clone().multiplyScalar(3)))
+  }
+  function resize() {
+    const {clientWidth:width,clientHeight:height} = field
+    if (!width || !height) return
+    const aspect=width/height
+    perspective.aspect=aspect
+    perspective.fov=Math.max(40,2*Math.atan(Math.tan(20*degrees)/aspect)/degrees)
+    perspective.updateProjectionMatrix()
+    const half=Math.max(3.65,3.65/aspect)
+    orthographic.left=-half*aspect
+    orthographic.right=half*aspect
+    orthographic.top=half
+    orthographic.bottom=-half
+    orthographic.updateProjectionMatrix()
+    renderer.setSize(width,height)
+    render()
+  }
+  const degrees = Math.PI/180
+  function setView(view) {
+    controls?.dispose()
+    camera = view === 'perspective' ? perspective : orthographic
+    camera.position.copy(views[view])
+    camera.up.copy(view === 'top' ? basis[1] : basis[2])
+    camera.lookAt(origin)
+    controls = new OrbitControls(camera,renderer.domElement)
+    controls.enablePan = false
+    controls.enableRotate = view === 'perspective'
+    controls.minDistance = 5
+    controls.maxDistance = 24
+    controls.minZoom = .6
+    controls.maxZoom = 2.5
+    controls.addEventListener('change',render)
+    for (const button of document.querySelectorAll('[data-view]')) {
+      button.setAttribute('aria-pressed',String(button.dataset.view === view))
+    }
+    resize()
+  }
+  function update() {
+    const position = elapsed % cycle
+    const atExample = position >= pauseFrom && position < pauseUntil
+    const theta = atExample ? 120 : (position < pauseFrom ? position : position - (pauseUntil - pauseFrom))*degPerSecond
+    body.quaternion.setFromAxisAngle(rotationAxis,theta*degrees)
+    angle.value = 'ω = '+Math.round(theta)+'°'
+    if (atExample !== lastCheckpoint) {
+      landmark.textContent = atExample
+        ? tr('At 120°: body x points along reference +y, body y along +z, and body z along +x.','轉到 120°：本體 x 指向參考 +y，本體 y 指向 +z，本體 z 指向 +x。')
+        : ''
+      lastCheckpoint = atExample
+    }
+    render()
+  }
+  function syncButton() {
+    toggle.textContent = playing ? tr('Pause','暫停') : tr('Play','播放')
+  }
+  function tick(now) {
+    if (playing && field.clientHeight) {
+      if (lastTime !== null) elapsed += Math.min((now-lastTime)/1000,.08)
+      lastTime = now
+      update()
+    } else {
+      lastTime = null
+    }
+    requestAnimationFrame(tick)
+  }
+  function applyPalette() {
+    applyPageTheme()
+    const palette=dark()?[0xff929c,0x7cdeb1,0x85b7ff]:[0xb83e4b,0x167957,0x2463bd]
+    scene.background.set(dark()?0x1b1d22:0xf8fafc)
+    for (let i=0;i<3;i++) {
+      references[i].material.color.set(palette[i])
+      bodyArrows[i].setColor(new THREE.Color(palette[i]))
+      labels[i].style.color = '#' + palette[i].toString(16)
+    }
+    axisArrow.setColor(new THREE.Color(dark()?0xd3a3ff:0x773eb0))
+    render()
+  }
+
+  toggle.addEventListener('click',() => { playing=!playing; syncButton() })
+  document.querySelector('#restart').addEventListener('click',() => {
+    elapsed=0; lastTime=null; playing=true; syncButton(); update()
+  })
+  document.querySelector('#checkpoint').addEventListener('click',() => {
+    elapsed=pauseFrom; playing=false; syncButton(); update()
+  })
+  for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click',() => setView(button.dataset.view))
+  status.remove()
+  axisLabel.hidden=false
+  originLabel.style.color='CanvasText'
+  setView('perspective')
+  applyPalette()
+  syncButton()
+  update()
+  new ResizeObserver(resize).observe(field)
+  if (parentRoot) new MutationObserver(applyPalette).observe(parentRoot,{attributeFilter:['class']})
+  else theme.addEventListener('change',applyPalette)
+  requestAnimationFrame(tick)
+} catch {
+  status.textContent = tr('The 3D animation could not load. At 120°, x points along +y, y along +z, and z along +x.','未能載入三維動畫。120° 時，本體 x 指 +y、y 指 +z、z 指 +x。')
+}
+</script>
+</body>
+</html>

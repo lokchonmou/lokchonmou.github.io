@@ -1,0 +1,16 @@
+.vp-doc .equation-table :is(th, td):nth-child(2) {
+  background: color-mix(in srgb, #3b82f6 16%, var(--vp-c-bg));
+}
+
+.vp-doc .equation-table :is(th, td):nth-child(3) {
+  background: color-mix(in srgb, #10b981 18%, var(--vp-c-bg));
+}
+
+.vp-doc .equation-table :is(th, td):nth-child(4):not(:last-child) {
+  background: color-mix(in srgb, #a855f7 17%, var(--vp-c-bg));
+}
+
+.vp-doc .equation-table :is(th, td):last-child {
+  background: color-mix(in srgb, #f59e0b 19%, var(--vp-c-bg));
+  font-weight: 600;
+}

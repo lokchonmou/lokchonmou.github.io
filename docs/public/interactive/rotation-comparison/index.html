@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare two rotation paths</title>
+<style>
+:root{font:14px system-ui,sans-serif;color-scheme:light;--plot:#f8fafc}
+:root.dark{color-scheme:dark;--plot:#1b1d22}
+body{margin:0;padding:.5rem}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-bottom:.55rem}
+button{font:inherit;padding:.3rem .55rem;border:1px solid GrayText;border-radius:.4rem}
+button[aria-pressed=true]{font-weight:bold;border-color:Highlight}
+#panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;touch-action:none}
+h2{font-size:.95rem;margin:0 0 .35rem}
+.plot{position:relative;height:clamp(180px,44vw,300px);overflow:hidden;border:1px solid GrayText;border-radius:.45rem;background:var(--plot)}
+.plot canvas{display:block}
+.label{position:absolute;pointer-events:none;background:var(--plot);padding:0 2px;font-weight:650;white-space:nowrap}
+output{display:block;min-height:2.7em;padding-top:.3rem;font-variant-numeric:tabular-nums}
+p{margin:.35rem 0}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div class="controls" id="playback"></div>
+<div class="controls" id="views"></div>
+<p id="help"></p>
+<div id="panels"></div>
+<p id="result" role="status"></p>
+<script type="module">
+const zh = new URLSearchParams(location.search).get('lang') === 'zh'
+const tr = (en, chinese) => zh ? chinese : en
+document.documentElement.lang = zh ? 'zh-Hant' : 'en'
+document.title = tr('Compare two rotation paths','比較兩種旋轉路徑')
+const panels = document.querySelector('#panels')
+const result = document.querySelector('#result')
+document.querySelector('#help').textContent = tr(
+  'Solid arrows: body axes. Dashed lines: reference axes. Purple: diagonal axis. Drag to orbit and scroll over either diagram to zoom both.',
+  '實線箭嘴係本體軸，虛線係參考軸，紫色係斜軸。拖動可轉視角，喺任何一幅圖上滾動滑鼠滾輪可同步縮放。'
+)
+const headings = [tr('Two turns about body axes','繞本體軸轉兩次'),tr('One turn about the diagonal','繞斜軸轉一次')]
+const records = headings.map(heading => {
+  const section = document.createElement('section')
+  const title = document.createElement('h2')
+  title.textContent = heading
+  const plot = document.createElement('div')
+  plot.className = 'plot'
+  plot.setAttribute('role','img')
+  plot.setAttribute('aria-label',heading)
+  const output = document.createElement('output')
+  output.setAttribute('aria-live','off')
+  section.append(title,plot,output)
+  panels.append(section)
+  return {plot,output}
+})
+const theme = matchMedia('(prefers-color-scheme: dark)')
+let parentRoot
+try { if (parent !== window) parentRoot = parent.document.documentElement } catch {}
+const dark = () => parentRoot ? parentRoot.classList.contains('dark') : theme.matches
+document.documentElement.classList.toggle('dark',dark())
+const finalText = tr(
+  'Same final orientation. Body x points along reference +y, body y along +z, and body z along +x.',
+  '最終姿態相同。本體 x 指向參考 +y，本體 y 指向 +z，本體 z 指向 +x。'
+)
+result.textContent = tr('Loading 3D views…','載入三維圖…')
+
+try {
+  const [THREE,{OrbitControls}] = await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')])
+  const vector = (x,y,z) => new THREE.Vector3(x,y,z)
+  const origin = vector(0,0,0)
+  const basis = [vector(1,0,0),vector(0,1,0),vector(0,0,1)]
+  const axes = ['x','y','z']
+  const diagonal = vector(1,1,1).normalize()
+  const degrees = Math.PI/180
+  const perspective = new THREE.PerspectiveCamera(40,1,.1,100)
+  const orthographic = new THREE.OrthographicCamera(-4,4,4,-4,.1,100)
+  const views = {
+    perspective: [tr('Perspective','透視'),vector(7,-9,7)],
+    front: [tr('Front','正視'),vector(0,-12,0)],
+    side: [tr('Side','側視'),vector(12,0,0)],
+    top: [tr('Top','俯視'),vector(0,0,12)]
+  }
+  const duration = 4
+  let elapsed = 0
+  let playing = false
+  let lastTime = null
+  let camera = perspective
+  let controls
+  const secondTurn = new THREE.Quaternion()
+
+  function label(plot,text) {
+    const element = document.createElement('span')
+    element.className = 'label'
+    element.textContent = text
+    plot.append(element)
+    return element
+  }
+
+  const diagrams = records.map(({plot,output},index) => {
+    const scene = new THREE.Scene()
+    scene.background = new THREE.Color()
+    const renderer = new THREE.WebGLRenderer({antialias:true})
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+    plot.append(renderer.domElement)
+    const grid = new THREE.GridHelper(6,12,0x8697ab,0x8697ab)
+    grid.rotation.x = Math.PI/2
+    grid.position.z = -.02
+    grid.material.transparent = true
+    grid.material.opacity = .26
+    scene.add(grid)
+    const references = basis.map(direction => {
+      const geometry = new THREE.BufferGeometry().setFromPoints([origin,direction.clone().multiplyScalar(2.8)])
+      const material = new THREE.LineDashedMaterial({dashSize:.14,gapSize:.10,transparent:true,opacity:.7})
+      const line = new THREE.Line(geometry,material)
+      line.computeLineDistances()
+      scene.add(line)
+      return line
+    })
+    const body = new THREE.Group()
+    const arrows = basis.map(direction => {
+      const arrow = new THREE.ArrowHelper(direction,origin,1.8,0xffffff,.23,.15)
+      body.add(arrow)
+      return arrow
+    })
+    scene.add(body)
+    const diagonalArrow = index === 1 ? new THREE.ArrowHelper(diagonal,origin,2.8,0xffffff,.19,.13) : null
+    if (diagonalArrow) scene.add(diagonalArrow)
+    return {
+      plot,output,scene,renderer,body,arrows,references,diagonalArrow,
+      bodyLabels:axes.map(name => label(plot,name)),
+      referenceLabels:axes.map(name => label(plot,'+'+name)),
+      originLabel:label(plot,'O'),
+      diagonalLabel:diagonalArrow ? label(plot,'[1,1,1]') : null
+    }
+  })
+
+  function place(diagram,element,point) {
+    const projected = point.clone().project(camera)
+    element.style.left = ((projected.x+1)*diagram.plot.clientWidth/2)+'px'
+    element.style.top = ((1-projected.y)*diagram.plot.clientHeight/2)+'px'
+    element.style.transform = 'translate(-50%,-50%)'
+  }
+
+  function render() {
+    for (const diagram of diagrams) {
+      diagram.renderer.render(diagram.scene,camera)
+      place(diagram,diagram.originLabel,origin)
+      for (let i=0;i<3;i++) {
+        place(diagram,diagram.referenceLabels[i],basis[i].clone().multiplyScalar(2.95))
+        place(diagram,diagram.bodyLabels[i],basis[i].clone().multiplyScalar(1.95).applyQuaternion(diagram.body.quaternion))
+      }
+      if (diagram.diagonalLabel) place(diagram,diagram.diagonalLabel,diagonal.clone().multiplyScalar(3.05))
+    }
+  }
+
+  function resize() {
+    const {clientWidth:width,clientHeight:height} = diagrams[0].plot
+    if (!width || !height) return
+    const aspect = width/height
+    perspective.aspect = aspect
+    perspective.fov = Math.max(40,2*Math.atan(Math.tan(20*degrees)/aspect)/degrees)
+    perspective.updateProjectionMatrix()
+    const half = Math.max(3.2,3.2/aspect)
+    orthographic.left = -half*aspect
+    orthographic.right = half*aspect
+    orthographic.top = half
+    orthographic.bottom = -half
+    orthographic.updateProjectionMatrix()
+    for (const diagram of diagrams) diagram.renderer.setSize(diagram.plot.clientWidth,diagram.plot.clientHeight)
+    render()
+  }
+
+  function button(parent,text,action) {
+    const element = document.createElement('button')
+    element.type = 'button'
+    element.textContent = text
+    element.addEventListener('click',action)
+    document.querySelector(parent).append(element)
+    return element
+  }
+
+  const viewButtons = Object.entries(views).map(([name,[caption]]) =>
+    [name,button('#views',caption,() => setView(name))]
+  )
+
+  function setView(name) {
+    controls?.dispose()
+    camera = name === 'perspective' ? perspective : orthographic
+    camera.position.copy(views[name][1])
+    camera.up.copy(name === 'top' ? basis[1] : basis[2])
+    camera.lookAt(origin)
+    controls = new OrbitControls(camera,panels)
+    controls.enableRotate = name === 'perspective'
+    controls.enablePan = false
+    controls.minDistance = 5
+    controls.maxDistance = 24
+    controls.minZoom = .6
+    controls.maxZoom = 2.5
+    controls.addEventListener('change',render)
+    for (const [view,element] of viewButtons) element.setAttribute('aria-pressed',String(view === name))
+    resize()
+  }
+
+  function update() {
+    const z = 90*Math.min(elapsed/2,1)
+    const x = 90*Math.max((elapsed-2)/2,0)
+    const omega = 120*elapsed/duration
+    diagrams[0].body.quaternion.setFromAxisAngle(basis[2],z*degrees)
+      .multiply(secondTurn.setFromAxisAngle(basis[0],x*degrees))
+    diagrams[1].body.quaternion.setFromAxisAngle(diagonal,omega*degrees)
+    diagrams[0].output.textContent = tr('Body','本體')+' z '+Math.round(z)+'° → '+tr('body','本體')+' x '+Math.round(x)+'°'
+    diagrams[1].output.textContent = 'ω = '+Math.round(omega)+'°'
+    render()
+  }
+
+  function syncPlayback() {
+    play.textContent = playing ? tr('Pause','暫停') : elapsed === duration ? tr('Replay','重播') : tr('Play','播放')
+    result.textContent = elapsed === duration ? finalText : ''
+  }
+
+  const play = button('#playback','',() => {
+    if (elapsed === duration) elapsed = 0
+    playing = !playing
+    lastTime = null
+    update()
+    syncPlayback()
+  })
+  button('#playback',tr('Reset','重設'),() => {
+    elapsed = 0
+    playing = false
+    update()
+    syncPlayback()
+  })
+  button('#playback',tr('Show final axes','顯示最終三軸'),() => {
+    elapsed = duration
+    playing = false
+    update()
+    syncPlayback()
+  })
+
+  function tick(now) {
+    if (playing) {
+      if (lastTime !== null) elapsed = Math.min(duration,elapsed+(now-lastTime)/1000)
+      lastTime = now
+      update()
+      if (elapsed === duration) {
+        playing = false
+        syncPlayback()
+      }
+    }
+    requestAnimationFrame(tick)
+  }
+
+  function applyPalette() {
+    document.documentElement.classList.toggle('dark',dark())
+    const colors = dark() ? [0xff929c,0x7cdeb1,0x85b7ff] : [0xb83e4b,0x167957,0x2463bd]
+    const purple = dark() ? 0xd3a3ff : 0x773eb0
+    for (const diagram of diagrams) {
+      diagram.scene.background.set(dark()?0x1b1d22:0xf8fafc)
+      diagram.diagonalArrow?.setColor(new THREE.Color(purple))
+      if (diagram.diagonalLabel) diagram.diagonalLabel.style.color = '#'+purple.toString(16)
+      for (let i=0;i<3;i++) {
+        diagram.arrows[i].setColor(new THREE.Color(colors[i]))
+        diagram.references[i].material.color.set(colors[i])
+        diagram.bodyLabels[i].style.color = '#'+colors[i].toString(16)
+      }
+    }
+    render()
+  }
+
+  setView('perspective')
+  applyPalette()
+  update()
+  syncPlayback()
+  new ResizeObserver(resize).observe(panels)
+  if (parentRoot) new MutationObserver(applyPalette).observe(parentRoot,{attributeFilter:['class']})
+  else theme.addEventListener('change',applyPalette)
+  requestAnimationFrame(tick)
+} catch (error) {
+  console.error(error)
+  result.textContent = tr('The 3D views could not load. ','未能載入三維圖。')+finalText
+}
+</script>
+</body>
+</html>

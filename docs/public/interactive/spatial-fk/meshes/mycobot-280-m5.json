@@ -1,0 +1,50 @@
+[
+  {
+    "hinge": -2,
+    "offset": 0,
+    "vertices": 36870,
+    "indices": 136116
+  },
+  {
+    "hinge": -1,
+    "offset": 986904,
+    "vertices": 46653,
+    "indices": 49512
+  },
+  {
+    "hinge": 0,
+    "offset": 1744788,
+    "vertices": 38300,
+    "indices": 42738
+  },
+  {
+    "hinge": 1,
+    "offset": 2375340,
+    "vertices": 65757,
+    "indices": 68928
+  },
+  {
+    "hinge": 2,
+    "offset": 3440136,
+    "vertices": 17305,
+    "indices": 18447
+  },
+  {
+    "hinge": 3,
+    "offset": 3721584,
+    "vertices": 48033,
+    "indices": 52803
+  },
+  {
+    "hinge": 4,
+    "offset": 4509192,
+    "vertices": 28104,
+    "indices": 29430
+  },
+  {
+    "hinge": 5,
+    "offset": 4964160,
+    "vertices": 19664,
+    "indices": 28956
+  }
+]

@@ -2,9 +2,6 @@
 
 在很多情況，例如要寫遊戲或是寫一個介面，都需要用到按鍵，當然你可以使用現成的用戶介面library，或者如果你用的是正統python的話，也有很多相關的GUI library可以使用，但自行編寫自己的class的話，除了可以客製化自己的介面和特色外，也可以學習到很多實用內容。
 
-<img src="C:\Users\User\AppData\Roaming\Typora\typora-user-images\image-20230426121039742.png" alt="image-20230426121039742" style="zoom:80%;" />
-
-
 `buttonDemo.pyde`
 
 ```python

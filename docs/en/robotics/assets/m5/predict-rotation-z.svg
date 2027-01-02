@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="291" viewBox="0 0 510 291" role="img" aria-labelledby="title desc">
+<title id="title">Turn +90° about z</title>
+<desc id="desc">Oblique view with fixed reference axes. Robot forward, left and up point along +y, -x, +z respectively.</desc>
+<style>
+text{font:16px system-ui;fill:#213249}.title{font-weight:650}.panel{fill:#f8fafc;stroke:#d0dbea}
+.x{fill:#b82f36}.y{fill:#19754f}.z{fill:#2867bf}
+@media(prefers-color-scheme:dark){.panel{fill:#1b1d22;stroke:#48525f}text{fill:#e7eef8}.x{fill:#ff9198}.y{fill:#77d4a5}.z{fill:#86b8ff}}
+</style>
+<rect class="panel" x="3" y="3" width="504" height="285" rx="12"/>
+<text x="20" y="31" class="title">Turn +90° about z</text>
+<defs>
+<marker id="head-x" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path fill="#d24f55" d="M0 0L6 3L0 6Z"/></marker>
+<marker id="head-y" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path fill="#27926d" d="M0 0L6 3L0 6Z"/></marker>
+<marker id="head-z" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path fill="#4683d7" d="M0 0L6 3L0 6Z"/></marker>
+</defs>
+<path d="M246 156L93.24 93.3" fill="none" stroke="#d24f55" stroke-width="2" stroke-dasharray="6 4" opacity=".7" marker-end="url(#head-x)"/>
+<text class="x" x="85" y="103" text-anchor="end">+x</text>
+<path d="M246 156L93.24 218.7" fill="none" stroke="#27926d" stroke-width="2" stroke-dasharray="6 4" opacity=".7" marker-end="url(#head-y)"/>
+<text class="y" x="85" y="225" text-anchor="end">+y</text>
+<path d="M246 156L246 30.6" fill="none" stroke="#4683d7" stroke-width="2" stroke-dasharray="6 4" opacity=".7" marker-end="url(#head-z)"/>
+<text class="z" x="258" y="45" text-anchor="start">+z</text>
+<path d="M246 156L154.88 193.4" fill="none" stroke="#d24f55" stroke-width="4"  marker-end="url(#head-x)"/>
+<text class="x" x="153" y="206" text-anchor="end">Forward</text>
+<path d="M246 156L337.12 193.4" fill="none" stroke="#27926d" stroke-width="4"  marker-end="url(#head-y)"/>
+<text class="y" x="345" y="206" text-anchor="start">Left</text>
+<path d="M246 156L246 81.2" fill="none" stroke="#4683d7" stroke-width="4"  marker-end="url(#head-z)"/>
+<text class="z" x="258" y="84" text-anchor="start">Up</text>
+<circle cx="246" cy="156" r="3" fill="#8998ab"/><text x="20" y="270" style="font-size:13px">Dashed = reference axes · Solid = robot body axes</text></svg>

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gimbal lock</title>
+<style>
+:root{color-scheme:light dark;font:14px system-ui,sans-serif;--plot:#f8fafc;--x:#b83e4b;--y:#167957;--z:#2463bd}
+:root[data-dark]{--plot:#1b1d22;--x:#ff929c;--y:#7cdeb1;--z:#85b7ff}
+body{margin:0;padding:.65rem}
+.controls,.views,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .65rem;margin:.3rem 0}
+.angles{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.5rem;margin:.5rem 0}
+label{display:grid;grid-template-columns:1fr auto;gap:.2rem}
+input{grid-column:1/-1;width:100%;margin:0;accent-color:currentColor}
+[data-axis="x"]{color:var(--x)}[data-axis="y"]{color:var(--y)}[data-axis="z"]{color:var(--z)}
+button{font:inherit;border:1px solid GrayText;border-radius:.4rem;padding:.25rem .55rem}
+button[aria-pressed="true"]{font-weight:700;border-color:Highlight}
+#scene{height:clamp(245px,52vw,360px);border:1px solid GrayText;border-radius:.5rem;overflow:hidden;background:var(--plot);position:relative}
+canvas{display:block;touch-action:none}
+#scene-status{position:absolute;inset:.7rem;pointer-events:none}
+.readout{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+.matrix{display:inline-grid;grid-template-columns:repeat(3,3.1rem);border-inline:1px solid;border-radius:3px;text-align:center;font-variant-numeric:tabular-nums}
+.legend{font-size:.88rem}
+p{margin:.35rem 0}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div class="controls">
+  <button type="button" data-preset="reset"></button>
+  <button type="button" data-preset="a"></button>
+  <button type="button" data-preset="b"></button>
+</div>
+<div class="angles">
+  <label data-axis="z"><span></span><output></output><input data-angle="yaw" type="range" min="-180" max="180" step="1" value="25"></label>
+  <label data-axis="y"><span></span><output></output><input data-angle="pitch" type="range" min="-90" max="90" step="1" value="30"></label>
+  <label data-axis="x"><span></span><output></output><input data-angle="roll" type="range" min="-180" max="180" step="1" value="15"></label>
+</div>
+<div class="views">
+  <button type="button" data-view="perspective" aria-pressed="true"></button>
+  <button type="button" data-view="front" aria-pressed="false"></button>
+  <button type="button" data-view="side" aria-pressed="false"></button>
+  <button type="button" data-view="top" aria-pressed="false"></button>
+  <span id="zoom"></span>
+</div>
+<div id="scene" role="img"><span id="scene-status"></span></div>
+<div class="legend">
+  <span data-axis="z"></span><span data-axis="y"></span><span data-axis="x"></span>
+</div>
+<div class="readout">
+  <p id="alignment" aria-live="polite"></p>
+  <div aria-label="Rotation matrix">R = <div class="matrix" id="matrix"></div></div>
+</div>
+
+<script type="module">
+const en = new URLSearchParams(location.search).get('lang') === 'en'
+const tr = (english, chinese) => en ? english : chinese
+document.documentElement.lang = en ? 'en' : 'zh-Hant'
+const field = document.querySelector('#scene')
+const sceneStatus = document.querySelector('#scene-status')
+const alignment = document.querySelector('#alignment')
+const matrix = document.querySelector('#matrix')
+const degrees = Math.PI / 180
+const initial = [25, 30, 15]
+const presets = { reset: initial, a: [0, 90, 0], b: [30, 90, 30] }
+const angles = Array.from(document.querySelectorAll('[data-angle]'))
+const angleNames = [tr('Yaw','偏航'),tr('Pitch','俯仰'),tr('Roll','滾轉')]
+const viewNames = {
+  perspective: tr('Perspective','透視'), front: tr('Front','正視'),
+  side: tr('Side','側視'), top: tr('Top','俯視')
+}
+const presetNames = {
+  reset: tr('Reset','重設'),
+  a: tr('A: yaw 0°, pitch 90°, roll 0°','A：偏航 0°、俯仰 90°、滾轉 0°'),
+  b: tr('B: yaw 30°, pitch 90°, roll 30°','B：偏航 30°、俯仰 90°、滾轉 30°')
+}
+for (const [index,input] of angles.entries()) input.parentElement.querySelector('span').textContent = angleNames[index]
+for (const button of document.querySelectorAll('[data-view]')) button.textContent = viewNames[button.dataset.view]
+for (const button of document.querySelectorAll('[data-preset]')) button.textContent = presetNames[button.dataset.preset]
+for (const [index,label] of document.querySelectorAll('.legend span').entries()) {
+  label.textContent = angleNames[index] + (index === 0 ? tr(' · outer ring','・外環') : index === 1 ? tr(' · middle ring','・中環') : tr(' · inner ring','・內環'))
+}
+document.querySelector('#zoom').textContent = tr('Scroll over the diagram to zoom','喺圖上滾動滑鼠滾輪縮放')
+sceneStatus.textContent = tr('Loading 3D view…','載入三維圖…')
+for (let i = 0; i < 9; i++) matrix.append(document.createElement('span'))
+
+const systemTheme = matchMedia('(prefers-color-scheme: dark)')
+let parentRoot
+try { if (parent !== window) parentRoot = parent.document.documentElement } catch {}
+const dark = () => parentRoot ? parentRoot.classList.contains('dark') : systemTheme.matches
+function updateTheme() {
+  document.documentElement.toggleAttribute('data-dark', dark())
+  document.documentElement.style.colorScheme = dark() ? 'dark' : 'light'
+}
+updateTheme()
+
+try {
+  const [THREE, { OrbitControls }] = await Promise.all([import('three'), import('three/addons/controls/OrbitControls.js')])
+  const scene = new THREE.Scene()
+  scene.background = new THREE.Color()
+  const renderer = new THREE.WebGLRenderer({ antialias: true })
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  field.append(renderer.domElement)
+  const perspective = new THREE.PerspectiveCamera(40, 1, .1, 100)
+  const orthographic = new THREE.OrthographicCamera(-4, 4, 4, -4, .1, 100)
+  const axis = (x,y,z) => new THREE.Vector3(x,y,z)
+  const basis = [axis(1,0,0),axis(0,1,0),axis(0,0,1)]
+  const origin = axis(0,0,0)
+  const body = new THREE.Group()
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(.48,1.55,4),new THREE.MeshBasicMaterial({ color:0x8797aa }))
+  nose.rotation.z = -Math.PI/2
+  nose.position.x = .3
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(.36,1.4,.12),new THREE.MeshBasicMaterial({ color:0xa6b6c8 }))
+  body.add(nose, wing)
+  scene.add(body)
+  const rings = [2.6,2.1,1.55].map(radius => new THREE.Mesh(
+    new THREE.TorusGeometry(radius,.027,8,110),new THREE.MeshBasicMaterial()
+  ))
+  scene.add(...rings)
+  const yawArrow = new THREE.ArrowHelper(basis[2],origin,3.4)
+  const rollArrow = new THREE.ArrowHelper(basis[0],origin,2.95)
+  const pitchArrow = new THREE.ArrowHelper(basis[1],origin,2.65)
+  scene.add(yawArrow,pitchArrow,rollArrow)
+  const reference = new THREE.GridHelper(7,14,0x9aa8ba,0x9aa8ba)
+  reference.rotation.x = Math.PI/2
+  reference.position.z = -.025
+  reference.material.transparent = true
+  reference.material.opacity = .32
+  scene.add(reference)
+  const fixed = new THREE.AxesHelper(.9)
+  scene.add(fixed)
+  const originLabel = makeLabel('O')
+  const referenceLabels = ['x','y','z'].map(makeLabel)
+
+  function makeLabel(text) {
+    const el = document.createElement('span')
+    el.textContent = text
+    el.style.cssText = 'position:absolute;pointer-events:none;font-weight:700'
+    field.append(el)
+    return el
+  }
+
+  const views = {
+    perspective: axis(7,-9,6), front: axis(0,-12,0), side: axis(12,0,0), top: axis(0,0,12)
+  }
+  let camera = perspective
+  let controls
+  let activeView = 'perspective'
+
+  function render() {
+    renderer.render(scene,camera)
+    const width = field.clientWidth
+    const height = field.clientHeight
+    for (const [index, el] of [originLabel,...referenceLabels].entries()) {
+      const position = index === 0 ? origin.clone() : basis[index - 1].clone().multiplyScalar(1.08)
+      position.project(camera)
+      el.style.left = (position.x+1)*width/2+5+'px'
+      el.style.top = (1-position.y)*height/2-16+'px'
+    }
+  }
+  function resize() {
+    const width = field.clientWidth
+    const height = field.clientHeight
+    if (!width || !height) return
+    const aspect = width/height
+    perspective.aspect = aspect
+    perspective.fov = Math.max(40, 2 * Math.atan(Math.tan(20 * degrees) / aspect) / degrees)
+    perspective.updateProjectionMatrix()
+    const half = Math.max(3.75, 3.75/aspect)
+    orthographic.left = -half*aspect
+    orthographic.right = half*aspect
+    orthographic.top = half
+    orthographic.bottom = -half
+    orthographic.updateProjectionMatrix()
+    renderer.setSize(width,height)
+    render()
+  }
+  function selectView(view) {
+    const zoom = camera.zoom
+    controls?.dispose()
+    activeView = view
+    camera = view === 'perspective' ? perspective : orthographic
+    camera.position.copy(views[view])
+    camera.up.copy(view === 'top' ? axis(0,1,0) : basis[2])
+    camera.zoom = zoom
+    camera.lookAt(origin)
+    controls = new OrbitControls(camera,renderer.domElement)
+    controls.enablePan = false
+    controls.enableRotate = view === 'perspective'
+    controls.minDistance = 5
+    controls.maxDistance = 24
+    controls.minZoom = .6
+    controls.maxZoom = 2.6
+    controls.addEventListener('change',render)
+    controls.update()
+    for (const button of document.querySelectorAll('[data-view]')) button.setAttribute('aria-pressed',String(button.dataset.view === activeView))
+    resize()
+  }
+
+  function applyPalette() {
+    updateTheme()
+    const palette = dark() ? [0x85b7ff,0x7cdeb1,0xff929c] : [0x2463bd,0x167957,0xb83e4b]
+    scene.background.set(dark() ? 0x1b1d22 : 0xf8fafc)
+    rings.forEach((ring,i) => ring.material.color.set(palette[i]))
+    ;[yawArrow,pitchArrow,rollArrow].forEach((arrow,i) => arrow.setColor(new THREE.Color(palette[i])))
+    render()
+  }
+
+  function update() {
+    const [yaw,pitch,roll] = angles.map(input => input.valueAsNumber)
+    angles.forEach(input => { input.parentElement.querySelector('output').value = input.value + '°' })
+    const z = new THREE.Quaternion().setFromAxisAngle(basis[2],yaw*degrees)
+    const y = new THREE.Quaternion().setFromAxisAngle(basis[1],pitch*degrees)
+    const x = new THREE.Quaternion().setFromAxisAngle(basis[0],roll*degrees)
+    const zy = z.clone().multiply(y)
+    const rotation = zy.clone().multiply(x)
+    const pitchAxis = basis[1].clone().applyQuaternion(z)
+    const rollAxis = basis[0].clone().applyQuaternion(zy)
+    rings[1].quaternion.setFromUnitVectors(basis[2],pitchAxis)
+    rings[2].quaternion.setFromUnitVectors(basis[2],rollAxis)
+    pitchArrow.setDirection(pitchAxis)
+    rollArrow.setDirection(rollAxis)
+    body.quaternion.copy(rotation)
+
+    const columns = basis.map(vector => vector.clone().applyQuaternion(rotation).toArray())
+    for (let row=0;row<3;row++) for (let col=0;col<3;col++) {
+      matrix.children[row*3+col].textContent = String(Math.round(columns[col][row]*1000)/1000)
+    }
+    const aligned = Math.abs(pitch) === 90
+    alignment.textContent = aligned
+      ? tr('Gimbal lock: yaw and roll lie on the same axis line.', '萬向節鎖：偏航同滾轉軸排成同一直線。')
+      : tr('Yaw and roll axes are separate.', '偏航同滾轉軸未對齊。')
+    field.setAttribute('aria-label',tr('Three gimbal rings and body orientation. ', '三個環同機身姿態。')+alignment.textContent)
+    for (const button of document.querySelectorAll('[data-preset]')) {
+      button.setAttribute('aria-pressed',String(presets[button.dataset.preset].every((value,index) => value === angles[index].valueAsNumber)))
+    }
+    render()
+  }
+
+  for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click',() => selectView(button.dataset.view))
+  for (const button of document.querySelectorAll('[data-preset]')) button.addEventListener('click',() => {
+    presets[button.dataset.preset].forEach((value,index) => { angles[index].value = value })
+    update()
+  })
+  angles.forEach(input => input.addEventListener('input',update))
+  sceneStatus.remove()
+  selectView('perspective')
+  update()
+  applyPalette()
+  new ResizeObserver(resize).observe(field)
+  if (parentRoot) new MutationObserver(applyPalette).observe(parentRoot,{attributeFilter:['class']})
+  else systemTheme.addEventListener('change',applyPalette)
+} catch {
+  sceneStatus.textContent = tr('The 3D view could not load. Use the two angle settings in the lesson to compare the matrices.', '三維圖未能載入。可以用教材嘅兩組角度比較矩陣。')
+}
+</script>
+</body>
+</html>
